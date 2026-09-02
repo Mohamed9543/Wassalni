@@ -1,0 +1,253 @@
+{
+  "appName": "Wassalni",
+  "tabs": {
+    "home": "Carte",
+    "lines": "Horaires",
+    "report": "Signaler",
+    "settings": "Reglages"
+  },
+  "home": {
+    "title": "Autour de moi",
+    "subtitle": "Bus, metro et trains a proximite",
+    "enableTitle": "Activez votre position",
+    "enableBody": "Wassalni a besoin de votre position pour vous montrer les bus, metros et trains autour de vous en temps reel.",
+    "enableCta": "Activer ma position",
+    "locating": "Localisation en cours...",
+    "locationDenied": "Acces a la position refuse. Activez-le pour voir les transports proches.",
+    "retry": "Reessayer",
+    "noVehicles": "Aucun vehicule trouve a proximite",
+    "away": "a {{distance}} km",
+    "webMapNotice": "Carte interactive disponible sur l'application mobile",
+    "searchPrompt": "Ou allez-vous ?",
+    "chipHome": "Domicile",
+    "chipWork": "Travail",
+    "chipRecent": "Recents",
+    "allSchedules": "Tous les horaires",
+    "modeVehicles": "Vehicules",
+    "modeStops": "Arrets",
+    "noStops": "Aucun arret trouve a proximite",
+    "noPassages": "Aucun passage prevu pour le moment"
+  },
+  "lines": {
+    "title": "Rechercher une ligne",
+    "searchPlaceholder": "Numero ou destination (ex: 27, Raoued)",
+    "bus": "Bus",
+    "metro": "Metro",
+    "train": "Train",
+    "all": "Tous",
+    "emptyTitle": "Aucune ligne trouvee",
+    "emptyBody": "Essayez un autre numero, une autre destination, ou changez de filtre."
+  },
+  "lineDetail": {
+    "eta": "Arrivee dans {{minutes}} min",
+    "distance": "{{distance}} km",
+    "stops": "Arrets",
+    "vehicles": "Vehicules en circulation",
+    "noVehicles": "Aucun vehicule actif sur cette ligne pour le moment",
+    "etaTileLabel": "min avant arrivee",
+    "vehicleTileLabel": "vehicule",
+    "reportIssue": "Signaler un probleme",
+    "follow": "Suivre cette ligne",
+    "unfollow": "Ne plus suivre cette ligne",
+    "notFoundTitle": "Ligne introuvable"
+  },
+  "report": {
+    "title": "Signalement",
+    "step1Title": "Que se passe-t-il ?",
+    "step1Sub": "choisissez une ligne puis un motif",
+    "selectLine": "Choisir une ligne (optionnel)",
+    "type": "Type de probleme",
+    "types": {
+      "delay": "Retard",
+      "overcrowding": "Bus bonde",
+      "breakdown": "Panne / incident",
+      "driver_behavior": "Comportement du chauffeur",
+      "cleanliness": "Proprete",
+      "stop_inaccessible": "Arret inaccessible",
+      "accident": "Accident",
+      "other": "Autre"
+    },
+    "description": "Description (optionnel)",
+    "descriptionPlaceholder": "Ajouter un detail (facultatif)...",
+    "submit": "Envoyer",
+    "sending": "Envoi en cours...",
+    "sendError": "L'envoi a echoue. Verifiez votre connexion et reessayez.",
+    "success": "Merci, votre signalement a ete envoye !",
+    "error": "Erreur lors de l'envoi du signalement",
+    "backToReasons": "Motifs",
+    "summaryLine": "Ligne",
+    "summaryNoLine": "non precisee",
+    "summaryLocation": "Position",
+    "summaryLocationKnown": "partagee",
+    "summaryLocationUnknown": "non disponible",
+    "sentTitle": "Signalement envoye",
+    "sentBody": "Transmis a l'exploitant et visible par les usagers de la ligne. Vous serez notifie du suivi.",
+    "reference": "Reference",
+    "backToMap": "Retour a la carte"
+  },
+  "notifications": {
+    "alertTitle": {
+      "delay": "Retard sur une ligne",
+      "breakdown": "Panne signalee sur une ligne",
+      "stop_inaccessible": "Arret inaccessible signale",
+      "accident": "Accident signale sur une ligne"
+    },
+    "delayTitle": "Retard sur une ligne",
+    "delayBody": "Le bus {{number}} · {{name}} est actuellement retarde.",
+    "title": "Notifications",
+    "body": "Recevez une alerte quand une de vos lignes favorites signale un retard.",
+    "enableCta": "Activer les notifications",
+    "enabled": "Activees",
+    "favorites": "Lignes favorites",
+    "noFavorites": "Aucune ligne favorite. Ouvrez une ligne et appuyez sur l'etoile pour la suivre."
+  },
+  "admin": {
+    "dashboard": "Administration",
+    "overview": "Vue d'ensemble",
+    "reportsOverview": "Signalements",
+    "mostReportedLines": "Lignes les plus signalees",
+    "manage": "Gerer",
+    "statUsers": "Utilisateurs",
+    "statLines": "Lignes actives",
+    "statVehicles": "Vehicules actifs/total",
+    "statStops": "Arrets",
+    "statReports24h": "Signalements 24h",
+    "statReports7d": "Signalements 7j",
+    "statReportsPending": "En attente",
+    "statReportsTotal": "Total",
+    "statsError": "Impossible de charger les statistiques.",
+    "unknownLine": "Ligne supprimee",
+    "section": {
+      "reports": "Signalements",
+      "lines": "Lignes",
+      "vehicles": "Vehicules",
+      "users": "Utilisateurs"
+    },
+    "accessDeniedTitle": "Acces reserve aux administrateurs",
+    "accessDeniedBody": "Vous devez etre connecte avec un compte administrateur pour voir cette page.",
+    "noReportsFound": "Aucun signalement pour ce filtre.",
+    "markAs": "Marquer {{status}}",
+    "create": "Creer",
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "error": "Une erreur est survenue.",
+    "active": "Active",
+    "inactive": "Desactivee",
+    "confirmDeleteTitle": "Confirmer la suppression",
+    "confirmDeleteLineBody": "Supprimer la ligne {{name}} et ses vehicules ?",
+    "confirmDeleteVehicleBody": "Supprimer le vehicule {{code}} ?",
+    "confirmDeleteUserBody": "Supprimer le compte de {{name}} ?",
+    "lineNumberPlaceholder": "Numero de ligne",
+    "lineNameFrPlaceholder": "Nom (francais)",
+    "lineNameArPlaceholder": "Nom (arabe)",
+    "vehicleCodePlaceholder": "Code du vehicule",
+    "vehicleStatus": {
+      "in_service": "En service",
+      "delayed": "Retarde",
+      "out_of_service": "Hors service"
+    },
+    "role": {
+      "admin": "Admin",
+      "user": "Utilisateur"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "placeholder": "Posez votre question...",
+    "send": "Envoyer",
+    "emptyTitle": "Demandez-moi n'importe quoi sur le reseau",
+    "emptyBody": "Par exemple : «Comment aller de l'Ariana à Tunis Centre ?» ou «Y a-t-il un retard sur la M2 ?»",
+    "notConfigured": "L'assistant IA n'est pas encore configure sur ce serveur.",
+    "rateLimited": "Trop de questions envoyees. Reessayez dans quelques minutes.",
+    "error": "Une erreur est survenue. Reessayez."
+  },
+  "auth": {
+    "loginTitle": "Content de vous revoir",
+    "loginSubtitle": "Connectez-vous pour retrouver vos favoris sur tous vos appareils.",
+    "registerTitle": "Creer un compte",
+    "registerSubtitle": "Synchronisez vos lignes, arrets et trajets favoris.",
+    "name": "Nom",
+    "namePlaceholder": "Votre nom",
+    "email": "Email",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "loginCta": "Se connecter",
+    "registerCta": "Creer mon compte",
+    "submitting": "Un instant...",
+    "orDivider": "ou",
+    "continueWithGoogle": "Continuer avec Google",
+    "switchToRegister": "Pas encore de compte ? Creer un compte",
+    "switchToLogin": "Deja un compte ? Se connecter",
+    "errorRequired": "Merci de remplir tous les champs.",
+    "errorGeneric": "Une erreur est survenue. Reessayez.",
+    "signIn": "Se connecter",
+    "signedInAs": "Connecte en tant que",
+    "logout": "Se deconnecter",
+    "guestNotice": "Connectez-vous pour synchroniser vos favoris entre vos appareils."
+  },
+  "traffic": {
+    "fluide": "Fluide",
+    "modere": "Modere",
+    "perturbe": "Perturbe"
+  },
+  "directions": {
+    "title": "Itineraire",
+    "fromPlaceholder": "Depart (nom d'arret)",
+    "toPlaceholder": "Destination (nom d'arret)",
+    "search": "Chercher l'itineraire",
+    "searching": "Recherche...",
+    "direct": "Trajet direct",
+    "transfer": "Avec une correspondance",
+    "stopCount": "{{count}} arrets",
+    "unavailableTitle": "Aucun itineraire trouve",
+    "unavailableBody": "Pas de trajet direct ou avec une correspondance entre ces deux arrets pour le moment.",
+    "saveTrip": "Enregistrer ce trajet en favori"
+  },
+  "offline": {
+    "banner": "Dernieres donnees connues a {{time}} - pas de connexion"
+  },
+  "vehicle": {
+    "you": "Vous",
+    "etaLabel": "min avant arrivee",
+    "distanceLabel": "km de distance",
+    "enableLocationHint": "Activez votre position pour voir la distance et le temps d'arrivee",
+    "notFoundTitle": "Vehicule introuvable",
+    "notFoundBody": "Ce vehicule n'est plus suivi ou a termine son service. Reessayez depuis la carte.",
+    "goBack": "Retour"
+  },
+  "settings": {
+    "title": "Reglages",
+    "appearance": "Apparence",
+    "theme": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Systeme"
+    },
+    "textSize": "Taille du texte",
+    "fontScale": {
+      "normal": "Normal",
+      "large": "Grand",
+      "xlarge": "Tres grand"
+    },
+    "language": "Langue",
+    "languages": {
+      "ar": "العربية",
+      "tn": "الدارجة التونسية",
+      "fr": "Francais",
+      "en": "English"
+    },
+    "favoriteTrips": "Trajets favoris",
+    "noFavoriteTrips": "Aucun trajet favori. Enregistrez-en un depuis l'ecran Itineraire.",
+    "removeTrip": "Retirer ce trajet des favoris",
+    "myReports": "Mes signalements",
+    "noReports": "Aucun signalement envoye pour le moment.",
+    "reportStatus": {
+      "pending": "Envoye",
+      "reviewed": "En cours",
+      "resolved": "Traite"
+    },
+    "pricing": "Tarifs",
+    "unverified": "A confirmer"
+  }
+}

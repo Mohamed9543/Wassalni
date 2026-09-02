@@ -1,0 +1,253 @@
+{
+  "appName": "وصّلني",
+  "tabs": {
+    "home": "الخريطة",
+    "lines": "المواقيت",
+    "report": "بلّغ",
+    "settings": "الإعدادات"
+  },
+  "home": {
+    "title": "حواليا",
+    "subtitle": "الكارهبة، المترو و القطار قريب منك",
+    "enableTitle": "فعّل الموقع متاعك",
+    "enableBody": "وصّلني يحتاج الموقع متاعك باش يوريك الكراهب و المترو و القطارات القريبين منك بالوقت الحقيقي.",
+    "enableCta": "فعّل موقعي",
+    "locating": "قاعدين نلقاو الموقع متاعك...",
+    "locationDenied": "الموقع موش مفعّل. فعّلو باش تشوف الترنسبورت القريب منك.",
+    "retry": "عاود جرب",
+    "noVehicles": "ما فماش كرهبة قريبة",
+    "away": "بعيد {{distance}} كم",
+    "webMapNotice": "الخريطة التفاعلية موجودة في تطبيق التليفون",
+    "searchPrompt": "لوين ماشي؟",
+    "chipHome": "الدار",
+    "chipWork": "الخدمة",
+    "chipRecent": "الاخيرة",
+    "allSchedules": "كل التواقيت",
+    "modeVehicles": "الكرهبات",
+    "modeStops": "المحطات",
+    "noStops": "ما فماش محطات قريبة",
+    "noPassages": "ما فماش مرور توا"
+  },
+  "lines": {
+    "title": "دور على خط",
+    "searchPlaceholder": "رقم الخط ولا الوجهة (مثال: 27، الرواد)",
+    "bus": "كار",
+    "metro": "مترو",
+    "train": "قطار",
+    "all": "الكل",
+    "emptyTitle": "ما فماش خط",
+    "emptyBody": "جرب رقم آخر ولا وجهة أخرى، ولا بدّل الفلتر."
+  },
+  "lineDetail": {
+    "eta": "توصل في {{minutes}} د",
+    "distance": "{{distance}} كم",
+    "stops": "المحطات",
+    "vehicles": "الكرهبات اللي خدّامة",
+    "noVehicles": "ما فماش كرهبة خدّامة توا في هذا الخط",
+    "etaTileLabel": "دقيقة للوصول",
+    "vehicleTileLabel": "الكرهبة",
+    "reportIssue": "بلّغ على مشكلة",
+    "follow": "تابع هذا الخط",
+    "unfollow": "وقف متابعة هذا الخط",
+    "notFoundTitle": "الخط ما تلقاش"
+  },
+  "report": {
+    "title": "بلاغ",
+    "step1Title": "شنوة صرا؟",
+    "step1Sub": "اختار خط و بعد سبب البلاغ",
+    "selectLine": "اختار خط (ماشي واجب)",
+    "type": "نوع المشكلة",
+    "types": {
+      "delay": "تأخير",
+      "overcrowding": "زحمة برشا",
+      "breakdown": "عطب / حادث",
+      "driver_behavior": "تعامل السائق",
+      "cleanliness": "النظافة",
+      "stop_inaccessible": "محطة ما تنجمش توصلها",
+      "accident": "حادث",
+      "other": "حاجة أخرى"
+    },
+    "description": "شرح الحالة (ماشي واجب)",
+    "descriptionPlaceholder": "زيد تفصيل (ماشي واجب)...",
+    "submit": "صيفط",
+    "sending": "قاعد يتصيفط...",
+    "sendError": "الإرسال ما نجحش. تأكد من الكونكسيون و عاود جرب.",
+    "success": "يعطيك الصحة، البلاغ متاعك تصيفط!",
+    "error": "صرا خطأ في إرسال البلاغ",
+    "backToReasons": "الأسباب",
+    "summaryLine": "الخط",
+    "summaryNoLine": "موش محدد",
+    "summaryLocation": "الموقع",
+    "summaryLocationKnown": "تصيفط",
+    "summaryLocationUnknown": "موش موجود",
+    "sentTitle": "البلاغ تصيفط",
+    "sentBody": "وصل للمشغل و يشوفوه ركاب هذا الخط. باش تتعلم بالمتابعة.",
+    "reference": "المرجع",
+    "backToMap": "ارجع للخريطة"
+  },
+  "notifications": {
+    "alertTitle": {
+      "delay": "تأخير في خط",
+      "breakdown": "صار عطب في خط",
+      "stop_inaccessible": "محطة ما تنجمش توصلها",
+      "accident": "صار حادث في خط"
+    },
+    "delayTitle": "تأخير في خط",
+    "delayBody": "الكرهبة {{number}} · {{name}} متأخرة توا.",
+    "title": "الإشعارات",
+    "body": "خذ تنبيه كي خط من الخطوط المفضلة متاعك يبلغ على تأخير.",
+    "enableCta": "فعّل الإشعارات",
+    "enabled": "مفعّلة",
+    "favorites": "الخطوط المفضلة",
+    "noFavorites": "ما فماش خطوط مفضلة توا. حل خط و اضغط على النجمة باش تتابعه."
+  },
+  "admin": {
+    "dashboard": "الإدارة",
+    "overview": "نظرة عامة",
+    "reportsOverview": "البلاغات",
+    "mostReportedLines": "الخطوط اللي فيهم بلاغات برشا",
+    "manage": "إدارة",
+    "statUsers": "المستخدمين",
+    "statLines": "الخطوط النشيطة",
+    "statVehicles": "كراهب نشيطة/المجموع",
+    "statStops": "المحطات",
+    "statReports24h": "بلاغات 24 ساعة",
+    "statReports7d": "بلاغات 7 أيام",
+    "statReportsPending": "تصيفطت",
+    "statReportsTotal": "المجموع",
+    "statsError": "ما نجمناش نحملو الإحصائيات.",
+    "unknownLine": "خط تمحى",
+    "section": {
+      "reports": "البلاغات",
+      "lines": "الخطوط",
+      "vehicles": "الكراهب",
+      "users": "المستخدمين"
+    },
+    "accessDeniedTitle": "الدخول للمشرفين برك",
+    "accessDeniedBody": "لازمك تدخل بحساب مشرف باش تشوف هذي الصفحة.",
+    "noReportsFound": "ما فماش بلاغ لهذا الفلتر.",
+    "markAs": "بدل الحالة لـ {{status}}",
+    "create": "أعمل",
+    "delete": "امحي",
+    "cancel": "الغي",
+    "error": "صار خطأ.",
+    "active": "نشيطة",
+    "inactive": "موقوفة",
+    "confirmDeleteTitle": "أكد المحو",
+    "confirmDeleteLineBody": "تمحي الخط {{name}} و الكراهب متاعو؟",
+    "confirmDeleteVehicleBody": "تمحي الكرهبة {{code}}؟",
+    "confirmDeleteUserBody": "تمحي حساب {{name}}؟",
+    "lineNumberPlaceholder": "رقم الخط",
+    "lineNameFrPlaceholder": "الاسم (بالفرنسي)",
+    "lineNameArPlaceholder": "الاسم (بالعربي)",
+    "vehicleCodePlaceholder": "كود الكرهبة",
+    "vehicleStatus": {
+      "in_service": "خدامة",
+      "delayed": "متأخرة",
+      "out_of_service": "موقوفة"
+    },
+    "role": {
+      "admin": "مشرف",
+      "user": "مستخدم"
+    }
+  },
+  "assistant": {
+    "title": "المساعد",
+    "placeholder": "اسأل سؤالك...",
+    "send": "صيفط",
+    "emptyTitle": "اسألني أي حاجة على الشبكة",
+    "emptyBody": "مثلا: «كيفاش نمشي من أريانة لتونس وسط البلاد؟» ولا «فما تأخير في M2؟»",
+    "notConfigured": "المساعد الذكي موش مفعّل توا في هذا السيرفر.",
+    "rateLimited": "صيفطت أسئلة برشا. عاود جرب بعد شوية دقايق.",
+    "error": "صار خطأ. عاود جرب."
+  },
+  "auth": {
+    "loginTitle": "مرحبا بيك",
+    "loginSubtitle": "دخل باش ترجع تلقى المفضلات متاعك في كل الأجهزة.",
+    "registerTitle": "أعمل حساب",
+    "registerSubtitle": "زامن الخطوط و المحطات و الطرق المفضلة متاعك.",
+    "name": "الاسم",
+    "namePlaceholder": "اسمك",
+    "email": "الإيميل",
+    "password": "الباسورد",
+    "showPassword": "وري الباسورد",
+    "hidePassword": "خبي الباسورد",
+    "loginCta": "دخول",
+    "registerCta": "أعمل حسابي",
+    "submitting": "شوية وقت...",
+    "orDivider": "ولا",
+    "continueWithGoogle": "كمل بـ Google",
+    "switchToRegister": "ما عندكش حساب؟ أعمل واحد",
+    "switchToLogin": "عندك حساب؟ دخل",
+    "errorRequired": "عمر كل الخانات.",
+    "errorGeneric": "صار خطأ. عاود جرب.",
+    "signIn": "دخول",
+    "signedInAs": "داخل باسم",
+    "logout": "خروج",
+    "guestNotice": "دخل باش تزامن المفضلات متاعك بين الأجهزة."
+  },
+  "traffic": {
+    "fluide": "ماشي عادي",
+    "modere": "متوسط",
+    "perturbe": "فيه مشكلة"
+  },
+  "directions": {
+    "title": "الطريق",
+    "fromPlaceholder": "منين (اسم المحطة)",
+    "toPlaceholder": "لوين (اسم المحطة)",
+    "search": "لوّج على الطريق",
+    "searching": "قاعد نلوج...",
+    "direct": "رحلة مباشرة",
+    "transfer": "بتبديلة وحدة",
+    "stopCount": "{{count}} محطات",
+    "unavailableTitle": "ما فماش طريق",
+    "unavailableBody": "ما فماش رحلة مباشرة ولا بتبديلة بين هاذوكم المحطتين توا.",
+    "saveTrip": "احفظ هذا الطريق كمفضل"
+  },
+  "offline": {
+    "banner": "آخر معلومات معروفة الساعة {{time}} - ما فماش كونكسيون"
+  },
+  "vehicle": {
+    "you": "انتي/انت",
+    "etaLabel": "دقيقة للوصول",
+    "distanceLabel": "كم المسافة",
+    "enableLocationHint": "فعّل الموقع متاعك باش تشوف المسافة و وقت الوصول",
+    "notFoundTitle": "الكرهبة ما تلقاتش",
+    "notFoundBody": "هذي الكرهبة ما عادش متابعة ولا كملات الخدمة متاعها. عاود جرب من الخريطة.",
+    "goBack": "ارجع"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "appearance": "الشكل",
+    "theme": {
+      "light": "فاتح",
+      "dark": "دارك",
+      "system": "متاع الجهاز"
+    },
+    "textSize": "حجم الكتابة",
+    "fontScale": {
+      "normal": "عادي",
+      "large": "كبير",
+      "xlarge": "كبير برشا"
+    },
+    "language": "اللغة",
+    "languages": {
+      "ar": "العربية",
+      "tn": "الدارجة التونسية",
+      "fr": "الفرنسية",
+      "en": "الإنڨليزية"
+    },
+    "favoriteTrips": "الطرق المفضلة",
+    "noFavoriteTrips": "ما فماش طرق مفضلة توا. احفظ وحدة من شاشة الطريق.",
+    "removeTrip": "شيل هذا الطريق من المفضلة",
+    "myReports": "بلاغاتي",
+    "noReports": "ما تصيفطش حتى بلاغ توا.",
+    "reportStatus": {
+      "pending": "تصيفط",
+      "reviewed": "قاعد يتعالج",
+      "resolved": "تعالج"
+    },
+    "pricing": "التعريفة",
+    "unverified": "موش مؤكد"
+  }
+}

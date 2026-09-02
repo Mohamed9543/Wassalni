@@ -1,0 +1,253 @@
+{
+  "appName": "Wassalni",
+  "tabs": {
+    "home": "Map",
+    "lines": "Schedules",
+    "report": "Report",
+    "settings": "Settings"
+  },
+  "home": {
+    "title": "Around me",
+    "subtitle": "Nearby buses, metro and trains",
+    "enableTitle": "Enable your location",
+    "enableBody": "Wassalni needs your location to show you buses, metro and trains around you in real time.",
+    "enableCta": "Enable my location",
+    "locating": "Locating you...",
+    "locationDenied": "Location access denied. Enable it to see nearby transport.",
+    "retry": "Retry",
+    "noVehicles": "No vehicles found nearby",
+    "away": "{{distance}} km away",
+    "webMapNotice": "Interactive map available on the mobile app",
+    "searchPrompt": "Where are you going?",
+    "chipHome": "Home",
+    "chipWork": "Work",
+    "chipRecent": "Recent",
+    "allSchedules": "All schedules",
+    "modeVehicles": "Vehicles",
+    "modeStops": "Stops",
+    "noStops": "No stops found nearby",
+    "noPassages": "No upcoming passage right now"
+  },
+  "lines": {
+    "title": "Search a line",
+    "searchPlaceholder": "Number or destination (e.g. 27, Raoued)",
+    "bus": "Bus",
+    "metro": "Metro",
+    "train": "Train",
+    "all": "All",
+    "emptyTitle": "No line found",
+    "emptyBody": "Try another number, another destination, or switch filters."
+  },
+  "lineDetail": {
+    "eta": "Arriving in {{minutes}} min",
+    "distance": "{{distance}} km",
+    "stops": "Stops",
+    "vehicles": "Vehicles in service",
+    "noVehicles": "No active vehicle on this line right now",
+    "etaTileLabel": "min to arrival",
+    "vehicleTileLabel": "vehicle",
+    "reportIssue": "Report an issue",
+    "follow": "Follow this line",
+    "unfollow": "Unfollow this line",
+    "notFoundTitle": "Line not found"
+  },
+  "report": {
+    "title": "Report",
+    "step1Title": "What's going on?",
+    "step1Sub": "pick a line, then a reason",
+    "selectLine": "Select a line (optional)",
+    "type": "Issue type",
+    "types": {
+      "delay": "Delay",
+      "overcrowding": "Overcrowding",
+      "breakdown": "Breakdown / incident",
+      "driver_behavior": "Driver behavior",
+      "cleanliness": "Cleanliness",
+      "stop_inaccessible": "Inaccessible stop",
+      "accident": "Accident",
+      "other": "Other"
+    },
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "Add a detail (optional)...",
+    "submit": "Send",
+    "sending": "Sending...",
+    "sendError": "Sending failed. Check your connection and try again.",
+    "success": "Thanks, your report has been sent!",
+    "error": "Error while sending the report",
+    "backToReasons": "Reasons",
+    "summaryLine": "Line",
+    "summaryNoLine": "not specified",
+    "summaryLocation": "Location",
+    "summaryLocationKnown": "shared",
+    "summaryLocationUnknown": "unavailable",
+    "sentTitle": "Report sent",
+    "sentBody": "Forwarded to the operator and visible to riders on this line. You'll be notified of any follow-up.",
+    "reference": "Reference",
+    "backToMap": "Back to map"
+  },
+  "notifications": {
+    "alertTitle": {
+      "delay": "Delay on a line",
+      "breakdown": "Breakdown reported on a line",
+      "stop_inaccessible": "Inaccessible stop reported",
+      "accident": "Accident reported on a line"
+    },
+    "delayTitle": "Delay on a line",
+    "delayBody": "Bus {{number}} · {{name}} is currently delayed.",
+    "title": "Notifications",
+    "body": "Get alerted when one of your favorite lines reports a delay.",
+    "enableCta": "Enable notifications",
+    "enabled": "Enabled",
+    "favorites": "Favorite lines",
+    "noFavorites": "No favorite lines yet. Open a line and tap the star to follow it."
+  },
+  "admin": {
+    "dashboard": "Admin",
+    "overview": "Overview",
+    "reportsOverview": "Reports",
+    "mostReportedLines": "Most reported lines",
+    "manage": "Manage",
+    "statUsers": "Users",
+    "statLines": "Active lines",
+    "statVehicles": "Active/total vehicles",
+    "statStops": "Stops",
+    "statReports24h": "Reports 24h",
+    "statReports7d": "Reports 7d",
+    "statReportsPending": "Pending",
+    "statReportsTotal": "Total",
+    "statsError": "Could not load statistics.",
+    "unknownLine": "Deleted line",
+    "section": {
+      "reports": "Reports",
+      "lines": "Lines",
+      "vehicles": "Vehicles",
+      "users": "Users"
+    },
+    "accessDeniedTitle": "Admin access only",
+    "accessDeniedBody": "You need to be signed in with an admin account to see this page.",
+    "noReportsFound": "No report for this filter.",
+    "markAs": "Mark {{status}}",
+    "create": "Create",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "error": "Something went wrong.",
+    "active": "Active",
+    "inactive": "Inactive",
+    "confirmDeleteTitle": "Confirm deletion",
+    "confirmDeleteLineBody": "Delete line {{name}} and its vehicles?",
+    "confirmDeleteVehicleBody": "Delete vehicle {{code}}?",
+    "confirmDeleteUserBody": "Delete {{name}}'s account?",
+    "lineNumberPlaceholder": "Line number",
+    "lineNameFrPlaceholder": "Name (French)",
+    "lineNameArPlaceholder": "Name (Arabic)",
+    "vehicleCodePlaceholder": "Vehicle code",
+    "vehicleStatus": {
+      "in_service": "In service",
+      "delayed": "Delayed",
+      "out_of_service": "Out of service"
+    },
+    "role": {
+      "admin": "Admin",
+      "user": "User"
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "placeholder": "Ask a question...",
+    "send": "Send",
+    "emptyTitle": "Ask me anything about the network",
+    "emptyBody": "For example: \"How do I get from Ariana to Tunis Centre?\" or \"Is there a delay on the M2?\"",
+    "notConfigured": "The AI assistant is not configured on this server yet.",
+    "rateLimited": "Too many questions sent. Try again in a few minutes.",
+    "error": "Something went wrong. Try again."
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Sign in to get your favorites back on any device.",
+    "registerTitle": "Create an account",
+    "registerSubtitle": "Sync your favorite lines, stops and trips.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "submitting": "One moment...",
+    "orDivider": "or",
+    "continueWithGoogle": "Continue with Google",
+    "switchToRegister": "No account yet? Create one",
+    "switchToLogin": "Already have an account? Sign in",
+    "errorRequired": "Please fill in every field.",
+    "errorGeneric": "Something went wrong. Try again.",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as",
+    "logout": "Sign out",
+    "guestNotice": "Sign in to sync your favorites across devices."
+  },
+  "traffic": {
+    "fluide": "Smooth",
+    "modere": "Moderate",
+    "perturbe": "Disrupted"
+  },
+  "directions": {
+    "title": "Directions",
+    "fromPlaceholder": "From (stop name)",
+    "toPlaceholder": "To (stop name)",
+    "search": "Find route",
+    "searching": "Searching...",
+    "direct": "Direct trip",
+    "transfer": "With one transfer",
+    "stopCount": "{{count}} stops",
+    "unavailableTitle": "No route found",
+    "unavailableBody": "No direct or one-transfer trip between these two stops right now.",
+    "saveTrip": "Save this trip as favorite"
+  },
+  "offline": {
+    "banner": "Last known data at {{time}} - no connection"
+  },
+  "vehicle": {
+    "you": "You",
+    "etaLabel": "min to arrival",
+    "distanceLabel": "km away",
+    "enableLocationHint": "Enable your location to see distance and arrival time",
+    "notFoundTitle": "Vehicle not found",
+    "notFoundBody": "This vehicle is no longer tracked or has finished its shift. Try again from the map.",
+    "goBack": "Go back"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "textSize": "Text size",
+    "fontScale": {
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Extra large"
+    },
+    "language": "Language",
+    "languages": {
+      "ar": "العربية",
+      "tn": "الدارجة التونسية",
+      "fr": "Francais",
+      "en": "English"
+    },
+    "favoriteTrips": "Favorite trips",
+    "noFavoriteTrips": "No favorite trips yet. Save one from the Directions screen.",
+    "removeTrip": "Remove this trip from favorites",
+    "myReports": "My reports",
+    "noReports": "No report sent yet.",
+    "reportStatus": {
+      "pending": "Sent",
+      "reviewed": "In progress",
+      "resolved": "Resolved"
+    },
+    "pricing": "Pricing",
+    "unverified": "Unconfirmed"
+  }
+}

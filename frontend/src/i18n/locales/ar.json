@@ -1,0 +1,253 @@
+{
+  "appName": "وصّلني",
+  "tabs": {
+    "home": "الخريطة",
+    "lines": "المواقيت",
+    "report": "إبلاغ",
+    "settings": "الإعدادات"
+  },
+  "home": {
+    "title": "حولي",
+    "subtitle": "الحافلات والمترو والقطارات القريبة",
+    "enableTitle": "فعّل موقعك",
+    "enableBody": "يحتاج وصّلني إلى موقعك لعرض الحافلات والمترو والقطارات القريبة منك في الوقت الفعلي.",
+    "enableCta": "تفعيل موقعي",
+    "locating": "جارٍ تحديد موقعك...",
+    "locationDenied": "تم رفض الوصول إلى الموقع. فعّله لرؤية وسائل النقل القريبة.",
+    "retry": "إعادة المحاولة",
+    "noVehicles": "لا توجد مركبات قريبة",
+    "away": "على بعد {{distance}} كم",
+    "webMapNotice": "الخريطة التفاعلية متوفرة في تطبيق الهاتف",
+    "searchPrompt": "الى اين تذهب؟",
+    "chipHome": "المنزل",
+    "chipWork": "العمل",
+    "chipRecent": "الاخيرة",
+    "allSchedules": "كل المواقيت",
+    "modeVehicles": "المركبات",
+    "modeStops": "المحطات",
+    "noStops": "لا توجد محطات قريبة",
+    "noPassages": "لا يوجد مرور متوقع الآن"
+  },
+  "lines": {
+    "title": "البحث عن خط",
+    "searchPlaceholder": "رقم الخط أو الوجهة (مثال: 27، الرواد)",
+    "bus": "حافلة",
+    "metro": "مترو",
+    "train": "قطار",
+    "all": "الكل",
+    "emptyTitle": "لا يوجد خط",
+    "emptyBody": "جرب رقما آخر أو وجهة أخرى أو غيّر الفلتر."
+  },
+  "lineDetail": {
+    "eta": "الوصول خلال {{minutes}} د",
+    "distance": "{{distance}} كم",
+    "stops": "المحطات",
+    "vehicles": "المركبات العاملة",
+    "noVehicles": "لا توجد مركبة نشطة على هذا الخط حاليا",
+    "etaTileLabel": "دقيقة للوصول",
+    "vehicleTileLabel": "المركبة",
+    "reportIssue": "الإبلاغ عن مشكلة",
+    "follow": "متابعة هذا الخط",
+    "unfollow": "إلغاء متابعة هذا الخط",
+    "notFoundTitle": "الخط غير موجود"
+  },
+  "report": {
+    "title": "إبلاغ",
+    "step1Title": "ما الذي يحدث؟",
+    "step1Sub": "اختر خطا ثم سبب البلاغ",
+    "selectLine": "اختر خطا (اختياري)",
+    "type": "نوع المشكلة",
+    "types": {
+      "delay": "تأخير",
+      "overcrowding": "ازدحام",
+      "breakdown": "عطل / حادث",
+      "driver_behavior": "سلوك السائق",
+      "cleanliness": "النظافة",
+      "stop_inaccessible": "محطة غير قابلة للوصول",
+      "accident": "حادث",
+      "other": "أخرى"
+    },
+    "description": "الوصف (اختياري)",
+    "descriptionPlaceholder": "أضف تفصيلا (اختياري)...",
+    "submit": "إرسال",
+    "sending": "جارٍ الإرسال...",
+    "sendError": "فشل الإرسال. تحقق من اتصالك وحاول مرة أخرى.",
+    "success": "شكرا، تم إرسال بلاغك!",
+    "error": "خطأ أثناء إرسال البلاغ",
+    "backToReasons": "الأسباب",
+    "summaryLine": "الخط",
+    "summaryNoLine": "غير محدد",
+    "summaryLocation": "الموقع",
+    "summaryLocationKnown": "تمت مشاركته",
+    "summaryLocationUnknown": "غير متوفر",
+    "sentTitle": "تم إرسال البلاغ",
+    "sentBody": "تم إرساله إلى المشغل وهو مرئي لركاب هذا الخط. سيتم إعلامك بالمتابعة.",
+    "reference": "المرجع",
+    "backToMap": "العودة إلى الخريطة"
+  },
+  "notifications": {
+    "alertTitle": {
+      "delay": "تأخير في أحد الخطوط",
+      "breakdown": "تم الإبلاغ عن عطل في أحد الخطوط",
+      "stop_inaccessible": "تم الإبلاغ عن محطة غير قابلة للوصول",
+      "accident": "تم الإبلاغ عن حادث في أحد الخطوط"
+    },
+    "delayTitle": "تأخير في أحد الخطوط",
+    "delayBody": "الحافلة {{number}} · {{name}} متأخرة حاليا.",
+    "title": "الإشعارات",
+    "body": "احصل على تنبيه عندما يتم الإبلاغ عن تأخير في أحد خطوطك المفضلة.",
+    "enableCta": "تفعيل الإشعارات",
+    "enabled": "مفعّلة",
+    "favorites": "الخطوط المفضلة",
+    "noFavorites": "لا توجد خطوط مفضلة بعد. افتح خطا واضغط على النجمة لمتابعته."
+  },
+  "admin": {
+    "dashboard": "الإدارة",
+    "overview": "نظرة عامة",
+    "reportsOverview": "البلاغات",
+    "mostReportedLines": "الخطوط الأكثر بلاغات",
+    "manage": "إدارة",
+    "statUsers": "المستخدمون",
+    "statLines": "الخطوط النشطة",
+    "statVehicles": "مركبات نشطة/الإجمالي",
+    "statStops": "المحطات",
+    "statReports24h": "بلاغات 24 ساعة",
+    "statReports7d": "بلاغات 7 أيام",
+    "statReportsPending": "قيد الانتظار",
+    "statReportsTotal": "الإجمالي",
+    "statsError": "تعذر تحميل الإحصائيات.",
+    "unknownLine": "خط محذوف",
+    "section": {
+      "reports": "البلاغات",
+      "lines": "الخطوط",
+      "vehicles": "المركبات",
+      "users": "المستخدمون"
+    },
+    "accessDeniedTitle": "الوصول مخصص للمشرفين",
+    "accessDeniedBody": "يجب تسجيل الدخول بحساب مشرف لرؤية هذه الصفحة.",
+    "noReportsFound": "لا يوجد بلاغ لهذا الفلتر.",
+    "markAs": "وضع علامة {{status}}",
+    "create": "إنشاء",
+    "delete": "حذف",
+    "cancel": "إلغاء",
+    "error": "حدث خطأ ما.",
+    "active": "نشطة",
+    "inactive": "معطلة",
+    "confirmDeleteTitle": "تأكيد الحذف",
+    "confirmDeleteLineBody": "حذف الخط {{name}} ومركباته؟",
+    "confirmDeleteVehicleBody": "حذف المركبة {{code}}؟",
+    "confirmDeleteUserBody": "حذف حساب {{name}}؟",
+    "lineNumberPlaceholder": "رقم الخط",
+    "lineNameFrPlaceholder": "الاسم (فرنسي)",
+    "lineNameArPlaceholder": "الاسم (عربي)",
+    "vehicleCodePlaceholder": "رمز المركبة",
+    "vehicleStatus": {
+      "in_service": "في الخدمة",
+      "delayed": "متأخرة",
+      "out_of_service": "خارج الخدمة"
+    },
+    "role": {
+      "admin": "مشرف",
+      "user": "مستخدم"
+    }
+  },
+  "assistant": {
+    "title": "المساعد",
+    "placeholder": "اطرح سؤالك...",
+    "send": "إرسال",
+    "emptyTitle": "اسألني أي شيء عن الشبكة",
+    "emptyBody": "مثلا: «كيف أذهب من أريانة إلى تونس المركز؟» أو «هل يوجد تأخير في M2؟»",
+    "notConfigured": "المساعد الذكي غير مفعّل بعد على هذا الخادم.",
+    "rateLimited": "تم إرسال أسئلة كثيرة. حاول مرة أخرى بعد بضع دقائق.",
+    "error": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "auth": {
+    "loginTitle": "أهلا بعودتك",
+    "loginSubtitle": "سجّل الدخول لاسترجاع مفضلاتك على كل أجهزتك.",
+    "registerTitle": "إنشاء حساب",
+    "registerSubtitle": "زامن خطوطك ومحطاتك ورحلاتك المفضلة.",
+    "name": "الاسم",
+    "namePlaceholder": "اسمك",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "loginCta": "تسجيل الدخول",
+    "registerCta": "إنشاء حسابي",
+    "submitting": "لحظة من فضلك...",
+    "orDivider": "أو",
+    "continueWithGoogle": "المتابعة عبر Google",
+    "switchToRegister": "ليس لديك حساب؟ أنشئ واحدا",
+    "switchToLogin": "لديك حساب بالفعل؟ سجّل الدخول",
+    "errorRequired": "يرجى ملء جميع الحقول.",
+    "errorGeneric": "حدث خطأ ما. حاول مرة أخرى.",
+    "signIn": "تسجيل الدخول",
+    "signedInAs": "متصل باسم",
+    "logout": "تسجيل الخروج",
+    "guestNotice": "سجّل الدخول لمزامنة مفضلاتك بين أجهزتك."
+  },
+  "traffic": {
+    "fluide": "سلس",
+    "modere": "متوسط",
+    "perturbe": "مضطرب"
+  },
+  "directions": {
+    "title": "المسار",
+    "fromPlaceholder": "الانطلاق (اسم المحطة)",
+    "toPlaceholder": "الوجهة (اسم المحطة)",
+    "search": "ابحث عن المسار",
+    "searching": "جارٍ البحث...",
+    "direct": "رحلة مباشرة",
+    "transfer": "بتغيير واحد",
+    "stopCount": "{{count}} محطات",
+    "unavailableTitle": "لا يوجد مسار",
+    "unavailableBody": "لا توجد رحلة مباشرة أو بتغيير واحد بين هاتين المحطتين حاليا.",
+    "saveTrip": "احفظ هذا المسار كمفضلة"
+  },
+  "offline": {
+    "banner": "آخر بيانات معروفة الساعة {{time}} - لا يوجد اتصال"
+  },
+  "vehicle": {
+    "you": "أنت",
+    "etaLabel": "دقيقة للوصول",
+    "distanceLabel": "كم المسافة",
+    "enableLocationHint": "فعّل موقعك لرؤية المسافة ووقت الوصول",
+    "notFoundTitle": "المركبة غير موجودة",
+    "notFoundBody": "هذه المركبة لم تعد متتبعة أو انتهت من خدمتها. حاول مجددا من الخريطة.",
+    "goBack": "رجوع"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "appearance": "المظهر",
+    "theme": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "النظام"
+    },
+    "textSize": "حجم النص",
+    "fontScale": {
+      "normal": "عادي",
+      "large": "كبير",
+      "xlarge": "كبير جدا"
+    },
+    "language": "اللغة",
+    "languages": {
+      "ar": "العربية",
+      "tn": "الدارجة التونسية",
+      "fr": "الفرنسية",
+      "en": "الإنجليزية"
+    },
+    "favoriteTrips": "المسارات المفضلة",
+    "noFavoriteTrips": "لا توجد مسارات مفضلة بعد. احفظ واحدا من شاشة المسار.",
+    "removeTrip": "إزالة هذا المسار من المفضلة",
+    "myReports": "بلاغاتي",
+    "noReports": "لم يتم إرسال أي بلاغ بعد.",
+    "reportStatus": {
+      "pending": "مُرسل",
+      "reviewed": "قيد المعالجة",
+      "resolved": "تمت المعالجة"
+    },
+    "pricing": "التعريفة",
+    "unverified": "غير مؤكد"
+  }
+}
