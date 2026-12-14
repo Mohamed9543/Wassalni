@@ -1,231 +1,470 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, Pressable, ScrollView, ActivityIndicator } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Stack, router } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { fetchLines, fetchLineDetail, fetchDirections, DirectionsResult, Line, Stop } from "@/services/api";
-import { colorForLineType } from "@/constants/colors";
-import { LineBadge } from "@/components/LineBadge";
+import {
+  fetchDirections,
+  fetchLineVehiclesWithEta,
+  searchStops,
+  type DirectionsLeg,
+  type DirectionsResult,
+  type StopSearchResult,
+} from "@/services/api";
+import { useUserLocation } from "@/context/LocationContext";
 import { useFavorites } from "@/context/FavoritesContext";
+import { haversineDistanceKm } from "@/utils/geo";
+import { network } from "@/design/tokens";
+import {
+  Button,
+  EmptyState,
+  Eta,
+  IconButton,
+  LineBadge,
+  Panel,
+  SHADOW,
+  ScreenHeader,
+  SkeletonList,
+  T,
+  cls,
+  haptic,
+  useLocale,
+  usePalette,
+} from "@/ui";
 
-type StopOption = { stop: Stop; line: Line };
+type Place =
+  | { kind: "me"; latitude: number; longitude: number }
+  | { kind: "stop"; id: string; label: string; latitude: number; longitude: number };
 
-export default function DirectionsScreen() {
+const WALK_KMH = 4.8;
+
+function fromStop(s: StopSearchResult, label: string): Place {
+  return { kind: "stop", id: s._id, label, latitude: s.location.coordinates[1], longitude: s.location.coordinates[0] };
+}
+
+export default function JourneyScreen() {
   const { t } = useTranslation();
+  const { name } = useLocale();
+  const p = usePalette();
   const insets = useSafeAreaInsets();
-  const { addFavoriteTrip } = useFavorites();
-  const [tripSaved, setTripSaved] = useState(false);
+  const { coords } = useUserLocation();
+  const { addFavoriteTrip, favoriteTrips } = useFavorites();
+  const params = useLocalSearchParams<{ from?: string; to?: string; fromLabel?: string; toLabel?: string }>();
 
-  const [fromQuery, setFromQuery] = useState("");
-  const [toQuery, setToQuery] = useState("");
-  const [fromStop, setFromStop] = useState<StopOption | null>(null);
-  const [toStop, setToStop] = useState<StopOption | null>(null);
-  const [activeField, setActiveField] = useState<"from" | "to" | null>(null);
-  const [suggestions, setSuggestions] = useState<StopOption[]>([]);
-  const [searching, setSearching] = useState(false);
+  const [from, setFrom] = useState<Place | null>(coords ? { kind: "me", ...coords } : null);
+  const [to, setTo] = useState<Place | null>(null);
+  const [editing, setEditing] = useState<"from" | "to" | null>(params.to ? null : "to");
   const [result, setResult] = useState<DirectionsResult | null>(null);
-  const [loadingRoute, setLoadingRoute] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  async function searchStops(query: string) {
-    if (query.length < 2) {
-      setSuggestions([]);
-      return;
+  // A saved trip arrives as stop ids + labels: resolve them back to stops.
+  useEffect(() => {
+    async function resolve(id?: string, label?: string) {
+      if (!id || !label) return null;
+      const hits = await searchStops(label).catch(() => []);
+      const hit = hits.find((h) => h._id === id);
+      return hit ? fromStop(hit, label) : null;
     }
-    setSearching(true);
-    try {
-      const lines = await fetchLines({ q: query });
-      const details = await Promise.all(lines.slice(0, 5).map((l) => fetchLineDetail(l._id)));
-      const options: StopOption[] = [];
-      details.forEach((line) => {
-        line.stops.forEach((stop) => {
-          if (stop.name.fr.toLowerCase().includes(query.toLowerCase())) {
-            options.push({ stop, line });
-          }
-        });
+    if (params.from || params.to) {
+      Promise.all([resolve(params.from, params.fromLabel), resolve(params.to, params.toLabel)]).then(([f, d]) => {
+        if (f) setFrom(f);
+        if (d) setTo(d);
       });
-      setSuggestions(options.slice(0, 8));
-    } catch {
-      setSuggestions([]);
-    } finally {
-      setSearching(false);
     }
+  }, [params.from, params.to, params.fromLabel, params.toLabel]);
+
+  useEffect(() => {
+    if (!from && coords) setFrom({ kind: "me", ...coords });
+  }, [coords, from]);
+
+  useEffect(() => {
+    if (!from || !to) return;
+    let cancelled = false;
+    setLoading(true);
+    setFailed(false);
+    setSaved(false);
+    fetchDirections({ fromLng: from.longitude, fromLat: from.latitude, toLng: to.longitude, toLat: to.latitude })
+      .then((r) => !cancelled && setResult(r))
+      .catch(() => !cancelled && setFailed(true))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [from, to]);
+
+  function label(place: Place | null) {
+    if (!place) return "";
+    return place.kind === "me" ? t("journey.myLocation") : place.label;
   }
 
-  function pickSuggestion(option: StopOption) {
-    if (activeField === "from") {
-      setFromStop(option);
-      setFromQuery(option.stop.name.fr);
-    } else if (activeField === "to") {
-      setToStop(option);
-      setToQuery(option.stop.name.fr);
-    }
-    setSuggestions([]);
-    setActiveField(null);
+  function swap() {
+    haptic.tap();
+    setFrom(to);
+    setTo(from);
   }
 
-  async function handleSearchRoute() {
-    if (!fromStop || !toStop) return;
-    setLoadingRoute(true);
-    setResult(null);
-    try {
-      const res = await fetchDirections({
-        fromLng: fromStop.stop.location.coordinates[0],
-        fromLat: fromStop.stop.location.coordinates[1],
-        toLng: toStop.stop.location.coordinates[0],
-        toLat: toStop.stop.location.coordinates[1],
-      });
-      setResult(res);
-      setTripSaved(false);
-    } catch {
-      setResult({ type: "unavailable", reason: "no_route_found" });
-    } finally {
-      setLoadingRoute(false);
-    }
-  }
+  const legs = result && result.type !== "unavailable" ? result.legs : null;
+  const walkMin =
+    legs && from?.kind === "me"
+      ? Math.max(
+          1,
+          Math.round(
+            (haversineDistanceKm(from, {
+              latitude: legs[0].boardStop.location.coordinates[1],
+              longitude: legs[0].boardStop.location.coordinates[0],
+            }) /
+              WALK_KMH) *
+              60,
+          ),
+        )
+      : null;
+
+  const tripExists =
+    legs && favoriteTrips.some((f) => f.fromStopId === legs[0].boardStop._id && f.toStopId === legs[legs.length - 1].alightStop._id);
 
   return (
-    <View className="flex-1 bg-paper dark:bg-night" style={{ paddingTop: insets.top + 12 }}>
-      <Stack.Screen options={{ title: t("directions.title") }} />
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className={`flex-1 ${cls.ground}`}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="px-4 pb-12 gap-5 w-full max-w-[640px] self-center"
+        contentContainerStyle={{ paddingTop: insets.top + 8 }}
+      >
+        <ScreenHeader back title={t("journey.title")} />
 
-      <View className="px-4 gap-2.5">
-        <View className="flex-row items-center gap-3 border-2 border-hair dark:border-night-line rounded-2xl px-3.5 py-3 min-h-[48px]">
-          <MaterialCommunityIcons name="circle-outline" size={16} color="#7C776F" />
-          <TextInput
-            value={fromQuery}
-            onChangeText={(v) => {
-              setFromQuery(v);
-              setFromStop(null);
-              setActiveField("from");
-              searchStops(v);
-            }}
-            onFocus={() => setActiveField("from")}
-            placeholder={t("directions.fromPlaceholder")}
-            placeholderTextColor="#8A857C"
-            accessibilityLabel={t("directions.fromPlaceholder")}
-            className="flex-1 text-ink dark:text-paper font-sans"
+        {/* From / to card with a swap control on the seam */}
+        <Panel className="overflow-visible">
+          <PlaceRow
+            icon="circle-outline"
+            caption={t("journey.from")}
+            value={label(from)}
+            active={editing === "from"}
+            onPress={() => setEditing(editing === "from" ? null : "from")}
           />
-        </View>
-        <View className="flex-row items-center gap-3 border-2 border-hair dark:border-night-line rounded-2xl px-3.5 py-3 min-h-[48px]">
-          <MaterialCommunityIcons name="map-marker" size={16} color="#7C776F" />
-          <TextInput
-            value={toQuery}
-            onChangeText={(v) => {
-              setToQuery(v);
-              setToStop(null);
-              setActiveField("to");
-              searchStops(v);
-            }}
-            onFocus={() => setActiveField("to")}
-            placeholder={t("directions.toPlaceholder")}
-            placeholderTextColor="#8A857C"
-            accessibilityLabel={t("directions.toPlaceholder")}
-            className="flex-1 text-ink dark:text-paper font-sans"
+          <View className={`border-t ${cls.rule} ms-12`} />
+          <PlaceRow
+            icon="map-marker"
+            caption={t("journey.to")}
+            value={label(to)}
+            active={editing === "to"}
+            onPress={() => setEditing(editing === "to" ? null : "to")}
           />
-        </View>
-
-        {activeField && (searching || suggestions.length > 0) && (
-          <View className="border-2 border-hair dark:border-night-line rounded-2xl overflow-hidden">
-            {searching && (
-              <View className="p-3">
-                <ActivityIndicator color="#101010" />
-              </View>
-            )}
-            {suggestions.map((opt, i) => (
-              <Pressable
-                key={`${opt.stop._id}-${i}`}
-                onPress={() => pickSuggestion(opt)}
-                accessibilityRole="button"
-                className="flex-row items-center gap-2.5 px-3.5 py-3 border-b border-hair dark:border-night-line"
-              >
-                <View
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: colorForLineType(opt.line.type) }}
-                />
-                <Text className="text-ink dark:text-paper font-sans-medium flex-1" numberOfLines={1}>
-                  {opt.stop.name.fr}
-                </Text>
-                <Text className="text-muted font-mono text-[0.6875rem]">{opt.line.number}</Text>
-              </Pressable>
-            ))}
+          <View className="absolute end-3 top-0 bottom-0 justify-center">
+            <IconButton icon="swap-vertical" label={t("journey.swap")} variant="raised" onPress={swap} />
           </View>
-        )}
+        </Panel>
 
-        <Pressable
-          disabled={!fromStop || !toStop || loadingRoute}
-          onPress={handleSearchRoute}
-          accessibilityRole="button"
-          className="bg-ink rounded-[18px] py-4 items-center min-h-[52px] justify-center"
-          style={{ opacity: !fromStop || !toStop ? 0.5 : 1 }}
-        >
-          <Text className="text-paper font-sans-bold text-[0.9375rem]">
-            {loadingRoute ? t("directions.searching") : t("directions.search")}
-          </Text>
-        </Pressable>
-      </View>
+        {editing ? (
+          <StopSearch
+            key={editing}
+            offerMyLocation={editing === "from" && !!coords && from?.kind !== "me"}
+            onMyLocation={() => {
+              if (coords) setFrom({ kind: "me", ...coords });
+              setEditing(null);
+            }}
+            onPick={(s) => {
+              const place = fromStop(s, name(s.name));
+              if (editing === "from") setFrom(place);
+              else setTo(place);
+              setEditing(editing === "from" && !to ? "to" : null);
+            }}
+          />
+        ) : null}
 
-      <ScrollView className="flex-1 px-4 mt-4" contentContainerStyle={{ paddingBottom: 32 }}>
-        {result && result.type === "unavailable" && (
-          <View className="items-center gap-2.5 py-10">
-            <MaterialCommunityIcons name="routes" size={32} color="#7C776F" />
-            <Text className="text-ink dark:text-paper font-sans-bold text-center">
-              {t("directions.unavailableTitle")}
-            </Text>
-            <Text className="text-muted font-sans text-[0.8125rem] text-center max-w-[260px]">
-              {t("directions.unavailableBody")}
-            </Text>
-          </View>
-        )}
+        {!editing && (!from || !to) ? <EmptyState icon="map-marker-path" title={t("journey.pickBoth")} /> : null}
 
-        {result && result.type !== "unavailable" && (
-          <View className="gap-3">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-[0.625rem] font-mono tracking-widest uppercase text-muted">
-                {result.type === "direct" ? t("directions.direct") : t("directions.transfer")}
-              </Text>
-              <Pressable
+        {!editing && from && to ? (
+          loading ? (
+            <SkeletonList count={2} height={140} />
+          ) : failed ? (
+            <EmptyState icon="cloud-alert" title={t("common.loadError")} />
+          ) : result?.type === "unavailable" ? (
+            <EmptyState
+              icon="map-marker-remove-outline"
+              title={t("directions.unavailableTitle")}
+              body={
+                result.reason === "no_nearby_stop"
+                  ? t("journey.noNearbyStop")
+                  : result.reason === "same_stop"
+                    ? t("journey.sameStop")
+                    : t("directions.unavailableBody")
+              }
+            />
+          ) : legs ? (
+            <>
+              <Itinerary legs={legs} walkMin={walkMin} />
+              <Button
+                label={saved || tripExists ? t("journey.saved") : t("journey.save")}
+                icon={saved || tripExists ? "star" : "star-outline"}
+                variant="secondary"
+                block
+                disabled={!!(saved || tripExists)}
                 onPress={() => {
-                  if (!fromStop || !toStop || tripSaved) return;
                   addFavoriteTrip({
-                    fromStopId: fromStop.stop._id,
-                    fromLabel: fromStop.stop.name.fr,
-                    toStopId: toStop.stop._id,
-                    toLabel: toStop.stop.name.fr,
+                    fromStopId: legs[0].boardStop._id,
+                    fromLabel: name(legs[0].boardStop.name),
+                    toStopId: legs[legs.length - 1].alightStop._id,
+                    toLabel: name(legs[legs.length - 1].alightStop.name),
                   });
-                  setTripSaved(true);
+                  haptic.success();
+                  setSaved(true);
                 }}
-                accessibilityRole="button"
-                accessibilityLabel={t("directions.saveTrip")}
-                hitSlop={8}
-              >
-                <MaterialCommunityIcons
-                  name={tripSaved ? "star" : "star-outline"}
-                  size={20}
-                  color={tripSaved ? "#D7B600" : "#7C776F"}
-                />
-              </Pressable>
-            </View>
-            {result.legs.map((leg, i) => (
-              <Pressable
-                key={i}
-                onPress={() => router.push(`/line/${leg.line._id}`)}
-                accessibilityRole="button"
-                className="flex-row items-center gap-3 border-2 border-hair dark:border-night-line rounded-2xl p-3.5"
-              >
-                <LineBadge number={leg.line.number} type={leg.line.type} />
-                <View className="flex-1 gap-0.5">
-                  <Text className="text-ink dark:text-paper font-sans-medium" numberOfLines={1}>
-                    {leg.boardStop.name.fr} → {leg.alightStop.name.fr}
-                  </Text>
-                  <Text className="text-muted font-mono text-[0.6875rem]">
-                    {t("directions.stopCount", { count: leg.stopCount })}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        )}
+              />
+              <T variant="caption" tone="ink3">
+                {t("journey.note")} {t("common.etaHint")}
+              </T>
+            </>
+          ) : null
+        ) : null}
       </ScrollView>
+    </KeyboardAvoidingView>
+  );
+
+  function PlaceRow({
+    icon,
+    caption,
+    value,
+    active,
+    onPress,
+  }: {
+    icon: "circle-outline" | "map-marker";
+    caption: string;
+    value: string;
+    active: boolean;
+    onPress: () => void;
+  }) {
+    return (
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${caption}: ${value || "—"}`}
+        accessibilityState={{ expanded: active }}
+        className="flex-row items-center gap-3 ps-4 pe-20 min-h-[64px] py-2.5"
+      >
+        <MaterialCommunityIcons name={icon} size={18} color={p.ink} />
+        <View className="flex-1">
+          <T variant="caption" tone="ink3">
+            {caption}
+          </T>
+          <T variant="bodyStrong" tone={value ? "ink" : "ink3"} numberOfLines={1}>
+            {value || "—"}
+          </T>
+        </View>
+      </Pressable>
+    );
+  }
+}
+
+function StopSearch({
+  onPick,
+  offerMyLocation,
+  onMyLocation,
+}: {
+  onPick: (s: StopSearchResult) => void;
+  offerMyLocation: boolean;
+  onMyLocation: () => void;
+}) {
+  const { t } = useTranslation();
+  const { name, isRTL } = useLocale();
+  const p = usePalette();
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<StopSearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
+  const term = q.trim();
+
+  useEffect(() => {
+    if (term.length < 2) {
+      setHits([]);
+      return;
+    }
+    setLoading(true);
+    const id = setTimeout(() => {
+      searchStops(term)
+        .then(setHits)
+        .catch(() => setHits([]))
+        .finally(() => setLoading(false));
+    }, 250);
+    return () => clearTimeout(id);
+  }, [term]);
+
+  return (
+    <View className="gap-3">
+      <View style={SHADOW.stub} className={`flex-row items-center h-12 rounded-2xl px-3.5 gap-2.5 ${cls.stub} border ${cls.rule}`}>
+        <MaterialCommunityIcons name="magnify" size={20} color={p.ink3} />
+        <TextInput
+          autoFocus
+          value={q}
+          onChangeText={setQ}
+          placeholder={t("departures.searchStop")}
+          placeholderTextColor={p.ink3}
+          accessibilityLabel={t("departures.searchStop")}
+          selectionColor={p.ink}
+          style={{ textAlign: isRTL ? "right" : "left", outlineStyle: "none" } as any}
+          className={`flex-1 h-full font-sans text-body ${cls.ink}`}
+        />
+      </View>
+      {offerMyLocation ? (
+        <Button label={t("journey.myLocation")} icon="crosshairs-gps" variant="secondary" onPress={onMyLocation} />
+      ) : null}
+      {loading && !hits.length ? <SkeletonList count={3} height={56} /> : null}
+      {!loading && term.length >= 2 && !hits.length ? (
+        <EmptyState icon="magnify-close" title={t("explore.noResults", { query: term })} />
+      ) : null}
+      {hits.length > 0 && (
+        <Panel className="overflow-hidden">
+          {hits.map((h, i) => (
+            <Pressable
+              key={h._id}
+              onPress={() => onPick(h)}
+              accessibilityRole="button"
+              accessibilityLabel={name(h.name)}
+              className="active:bg-sunk dark:active:bg-night-sunk"
+            >
+              <View className={`px-4 py-3 min-h-[56px] gap-1.5 ${i === hits.length - 1 ? "" : `border-b ${cls.rule}`}`}>
+                <T variant="bodyStrong" numberOfLines={1}>
+                  {name(h.name)}
+                </T>
+                <View className="flex-row flex-wrap gap-1">
+                  {h.lines.map((l) => (
+                    <LineBadge key={l._id} number={l.number} type={l.type} size="sm" />
+                  ))}
+                </View>
+              </View>
+            </Pressable>
+          ))}
+        </Panel>
+      )}
     </View>
   );
 }
+
+/** One route option drawn as a vertical strip of legs, in the line colours. */
+function Itinerary({ legs, walkMin }: { legs: DirectionsLeg[]; walkMin: number | null }) {
+  const { t } = useTranslation();
+  const { name } = useLocale();
+  const p = usePalette();
+  const [nextEta, setNextEta] = useState<number | null | undefined>(undefined);
+  const first = legs[0];
+  const totalStops = legs.reduce((n, l) => n + l.stopCount, 0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const [lng, lat] = first.boardStop.location.coordinates;
+    fetchLineVehiclesWithEta(first.line._id, { lng, lat })
+      .then(({ vehicles }) => {
+        const etas = vehicles.map((v) => v.etaMinutes).filter((m): m is number => typeof m === "number");
+        if (!cancelled) setNextEta(etas.length ? Math.min(...etas) : null);
+      })
+      .catch(() => !cancelled && setNextEta(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [first.line._id, first.boardStop.location.coordinates]);
+
+  return (
+    <Panel className="overflow-hidden">
+      {/* summary band */}
+      <View className={`flex-row items-center gap-3 px-4 py-3.5 border-b ${cls.rule}`}>
+        <View className="flex-row items-center gap-1.5 flex-1 flex-wrap">
+          {walkMin !== null ? (
+            <>
+              <MaterialCommunityIcons name="walk" size={18} color={p.ink2} />
+              <MaterialCommunityIcons name="chevron-right" size={16} color={p.ink3} />
+            </>
+          ) : null}
+          {legs.map((l, i) => (
+            <View key={i} className="flex-row items-center gap-1.5">
+              {i > 0 ? <MaterialCommunityIcons name="chevron-right" size={16} color={p.ink3} /> : null}
+              <LineBadge number={l.line.number} type={l.line.type} size="sm" />
+            </View>
+          ))}
+        </View>
+        <View className="items-end">
+          <T variant="label" className="font-sans-semibold">
+            {legs.length === 1 ? t("journey.direct") : t("journey.oneChange")}
+          </T>
+          <T variant="caption" tone="ink3">
+            {t("journey.totalStops", { count: totalStops })}
+          </T>
+        </View>
+      </View>
+
+      <View className="px-4 py-4 gap-0">
+        {walkMin !== null ? (
+          <TimelineRow color={p.perf} dashed icon="walk">
+            <T variant="label" tone="ink2">
+              {t("journey.walkTo", { minutes: walkMin, stop: name(first.boardStop.name) })}
+            </T>
+          </TimelineRow>
+        ) : null}
+        {legs.map((leg, i) => {
+          const c = network[leg.line.type];
+          return (
+            <View key={i}>
+              <TimelineRow color={c.base} icon={c.icon as any} dot>
+                <T variant="bodyStrong">{i === 0 ? t("journey.board", { stop: name(leg.boardStop.name) }) : t("journey.change", { stop: name(leg.boardStop.name) })}</T>
+                <View className="flex-row items-center gap-2 mt-1">
+                  <LineBadge number={leg.line.number} type={leg.line.type} size="sm" />
+                  <T variant="caption" tone="ink2" numberOfLines={1} className="flex-1">
+                    {name(leg.line.name)} · {t("common.stopsCount", { count: leg.stopCount })}
+                  </T>
+                </View>
+                {i === 0 ? (
+                  <View className={`flex-row items-center justify-between mt-2.5 rounded-xl px-3 py-2 ${cls.sunk}`}>
+                    <T variant="caption" tone="ink2">
+                      {nextEta === undefined ? t("common.updating") : nextEta === null ? t("journey.noLive") : t("map.nextDeparture")}
+                    </T>
+                    {typeof nextEta === "number" ? <Eta minutes={nextEta} size="sm" /> : null}
+                  </View>
+                ) : null}
+              </TimelineRow>
+            </View>
+          );
+        })}
+        <TimelineRow color="transparent" icon="flag-checkered" dot last>
+          <T variant="bodyStrong">{t("journey.alight", { stop: name(legs[legs.length - 1].alightStop.name) })}</T>
+        </TimelineRow>
+      </View>
+    </Panel>
+  );
+}
+
+function TimelineRow({
+  color,
+  icon,
+  dashed,
+  dot,
+  last,
+  children,
+}: {
+  color: string;
+  icon: any;
+  dashed?: boolean;
+  dot?: boolean;
+  last?: boolean;
+  children: React.ReactNode;
+}) {
+  const p = usePalette();
+  return (
+    <View className="flex-row gap-3">
+      <View className="w-7 items-center">
+        <View
+          className={`w-7 h-7 rounded-full items-center justify-center ${dot ? "border-2" : ""} ${cls.stub}`}
+          style={{ borderColor: dot ? (color === "transparent" ? p.ink : color) : undefined }}
+        >
+          <MaterialCommunityIcons name={icon} size={15} color={p.ink} />
+        </View>
+        {!last ? (
+          <View
+            className="flex-1 w-1 my-1 rounded-full"
+            style={dashed ? { borderStartWidth: 2, borderStyle: "dashed", borderColor: color, width: 0 } : { backgroundColor: color }}
+          />
+        ) : null}
+      </View>
+      <View className={`flex-1 ${last ? "" : "pb-5"} pt-1`}>{children}</View>
+    </View>
+  );
+}
+

@@ -44,7 +44,7 @@ async function getVehicle(req, res, next) {
 async function updateVehiclePosition(req, res, next) {
   try {
     const { id } = req.params;
-    const { lng, lat, heading, speedKmh, status } = req.body;
+    const { lng, lat, heading, speedKmh, status, occupancy } = req.body;
 
     const update = { lastUpdated: new Date() };
     if (lng !== undefined && lat !== undefined) {
@@ -53,6 +53,7 @@ async function updateVehiclePosition(req, res, next) {
     if (heading !== undefined) update.heading = heading;
     if (speedKmh !== undefined) update.speedKmh = speedKmh;
     if (status !== undefined) update.status = status;
+    if (occupancy !== undefined) update.occupancy = occupancy;
 
     const vehicle = await Vehicle.findByIdAndUpdate(id, update, { new: true }).populate("line");
     if (!vehicle) return res.status(404).json({ message: "Vehicle not found" });

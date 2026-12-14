@@ -14,6 +14,10 @@ export type LiveMapMarker = {
   title: string;
   color?: string;
   icon?: LiveMapMarkerIcon;
+  /** Short text drawn inside transit markers (the line number). */
+  label?: string;
+  /** Text colour for the label, readable on `color`. */
+  labelColor?: string;
   onPress?: () => void;
 };
 
@@ -37,4 +41,8 @@ export type LiveMapProps = {
   arrow?: LiveMapArrow;
   showsUserLocation?: boolean;
   height?: number;
+  /** Change this number to re-center the map on `region`. */
+  recenterKey?: number;
+  /** Extra space (px) hidden under overlays at the bottom, so centering accounts for it. */
+  bottomInset?: number;
 };

@@ -10,7 +10,7 @@
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FBFAF7"
+      "backgroundColor": "#F1F2EE"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -29,7 +29,7 @@
       "package": "com.wassalni.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FBFAF7"
+        "backgroundColor": "#F1F2EE"
       },
       "permissions": [
         "ACCESS_FINE_LOCATION",
@@ -52,7 +52,7 @@
         "expo-notifications",
         {
           "icon": "./assets/icon.png",
-          "color": "#D7F25B"
+          "color": "#15171C"
         }
       ],
       "expo-secure-store"

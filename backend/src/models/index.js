@@ -8,3 +8,4 @@ require("./Line");
 require("./Vehicle");
 require("./Report");
 require("./Pricing");
+require("./AuditLog");

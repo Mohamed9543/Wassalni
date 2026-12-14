@@ -1,30 +1,18 @@
-// Couleurs alignees sur la livree reelle des transports tunisiens :
-// bus TRANSTU (jaune), metro leger de Tunis (vert), train SNCFT (bleu).
+// Network stock colours: TRANSTU bus yellow, Tunis light-metro green,
+// SNCFT blue. Source of truth is src/design/tokens.ts.
+import { network } from "@/design/tokens";
+
 export const COLORS = {
-  busYellow: "#F6C81B",
-  metroGreen: "#2E8B47",
-  trainBlue: "#1C75BC",
-  ink: "#101010",
+  busYellow: network.bus.base,
+  metroGreen: network.metro.base,
+  trainBlue: network.train.base,
+  ink: "#15171C",
 } as const;
 
 export function colorForLineType(type: "bus" | "metro" | "train") {
-  switch (type) {
-    case "metro":
-      return COLORS.metroGreen;
-    case "train":
-      return COLORS.trainBlue;
-    default:
-      return COLORS.busYellow;
-  }
+  return network[type].base;
 }
 
 export function iconForLineType(type: "bus" | "metro" | "train") {
-  switch (type) {
-    case "metro":
-      return "tram";
-    case "train":
-      return "train";
-    default:
-      return "bus";
-  }
+  return network[type].icon;
 }

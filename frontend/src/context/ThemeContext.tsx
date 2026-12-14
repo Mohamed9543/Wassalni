@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { colorScheme, useColorScheme } from "nativewind";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -26,6 +27,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
     });
   }, []);
+
+  // With darkMode "class", NativeWind on web does not add the `dark` class for
+  // the "system" preference, so JS (activeScheme) and CSS would disagree.
+  // Keep the root class in step with the resolved scheme.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    document.documentElement.classList.toggle("dark", active === "dark");
+    document.documentElement.style.colorScheme = active === "dark" ? "dark" : "light";
+  }, [active]);
 
   function setPreference(pref: ThemePreference) {
     setPreferenceState(pref);

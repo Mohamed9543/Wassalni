@@ -1,187 +1,244 @@
-import React, { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, Pressable } from "react-native";
-import { useLocalSearchParams, Stack, router } from "expo-router";
+import React, { useEffect, useRef, useState } from "react";
+import { ScrollView, View, useWindowDimensions } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { fetchVehicle, Line, Vehicle } from "@/services/api";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { fetchVehicle, type Line, type Vehicle } from "@/services/api";
 import { useUserLocation } from "@/context/LocationContext";
 import { getSocket, subscribeToLine, unsubscribeFromLine } from "@/services/socket";
-import { colorForLineType, iconForLineType } from "@/constants/colors";
-import { LiveMap } from "@/components/LiveMap";
 import { bearingDeg, estimateEtaMinutes, haversineDistanceKm, midpoint } from "@/utils/geo";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { LiveMap } from "@/components/LiveMap";
+import type { LiveMapMarker } from "@/components/LiveMap/types";
+import { network } from "@/design/tokens";
+import {
+  Button,
+  EmptyState,
+  Eta,
+  IconButton,
+  LineBadge,
+  OccupancyMeter,
+  Panel,
+  SkeletonList,
+  T,
+  cls,
+  goBack,
+  useLocale,
+  usePalette,
+} from "@/ui";
+
+type FullVehicle = Vehicle & { line: Line };
+
+const STATUS_TONE = {
+  in_service: { box: "bg-ok-tint dark:bg-ok-night", dot: "#12804A" },
+  delayed: { box: "bg-warn-tint dark:bg-warn-night", dot: "#C77A00" },
+  out_of_service: { box: "bg-sunk dark:bg-night-sunk", dot: "#666B74" },
+} as const;
 
 export default function VehicleDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { name, fwd } = useLocale();
+  const p = usePalette();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { coords, status: locationStatus, requestLocation } = useUserLocation();
 
-  const [vehicle, setVehicle] = useState<(Vehicle & { line: Line }) | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [vehicle, setVehicle] = useState<FullVehicle | null>(null);
+  const [state, setState] = useState<"loading" | "ok" | "notFound">("loading");
+  const subscribedLine = useRef<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    setLoading(true);
-    setNotFound(false);
+    setState("loading");
     fetchVehicle(id)
       .then((v) => {
         setVehicle(v);
+        setState("ok");
+        subscribedLine.current = v.line._id;
         subscribeToLine(v.line._id);
       })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
+      .catch(() => setState("notFound"));
 
     const socket = getSocket();
-    const onUpdate = (updated: Vehicle & { line: Line }) => {
-      if (updated._id === id) setVehicle((prev) => (prev ? { ...prev, ...updated } : prev));
+    const onUpdate = (updated: FullVehicle) => {
+      if (updated._id === id) setVehicle((prev) => (prev ? { ...prev, ...updated, line: prev.line } : prev));
     };
     socket.on("vehicle:update", onUpdate);
-
     return () => {
-      if (vehicle) unsubscribeFromLine(vehicle.line._id);
+      if (subscribedLine.current) unsubscribeFromLine(subscribedLine.current);
+      subscribedLine.current = null;
       socket.off("vehicle:update", onUpdate);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  if (loading) {
+  if (state === "loading") {
     return (
-      <View className="flex-1 items-center justify-center bg-paper dark:bg-night">
-        <ActivityIndicator size="large" color="#101010" />
+      <View className={`flex-1 ${cls.ground} px-4 gap-3`} style={{ paddingTop: insets.top + 16 }}>
+        <SkeletonList count={1} height={260} />
+        <SkeletonList count={2} height={96} />
       </View>
     );
   }
 
-  if (notFound || !vehicle) {
+  if (state === "notFound" || !vehicle) {
     return (
-      <View className="flex-1 items-center justify-center bg-paper dark:bg-night px-8 gap-4">
-        <MaterialCommunityIcons name="bus-alert" size={40} color="#7C776F" />
-        <Text className="text-ink dark:text-paper font-sans-bold text-base text-center">{t("vehicle.notFoundTitle")}</Text>
-        <Text className="text-muted font-sans text-[0.8438rem] text-center">{t("vehicle.notFoundBody")}</Text>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          className="bg-ink rounded-full px-5 py-3 min-h-[44px] justify-center"
-        >
-          <Text className="text-paper font-sans-bold text-[0.8438rem]">{t("vehicle.goBack")}</Text>
-        </Pressable>
+      <View className={`flex-1 justify-center ${cls.ground}`}>
+        <EmptyState
+          icon="bus-alert"
+          title={t("vehicle.notFoundTitle")}
+          body={t("vehicle.notFoundBody")}
+          action={t("vehicle.goBack")}
+          onAction={() => goBack("/")}
+        />
       </View>
     );
   }
 
-  const accent = colorForLineType(vehicle.line.type);
-  const vehicleCoords = { latitude: vehicle.location.coordinates[1], longitude: vehicle.location.coordinates[0] };
+  const line = vehicle.line;
+  const c = network[line.type];
+  const vp = { latitude: vehicle.location.coordinates[1], longitude: vehicle.location.coordinates[0] };
   const hasUser = locationStatus === "granted" && !!coords;
+  const distanceKm = hasUser ? haversineDistanceKm(coords!, vp) : undefined;
+  const eta = hasUser ? estimateEtaMinutes(vp, coords!, vehicle.speedKmh) : undefined;
+  const st = STATUS_TONE[vehicle.status];
+  const updated = vehicle.lastUpdated ? new Date(vehicle.lastUpdated) : null;
 
-  const distanceKm = hasUser ? haversineDistanceKm(coords!, vehicleCoords) : undefined;
-  const etaMinutes = hasUser ? estimateEtaMinutes(coords!, vehicleCoords, vehicle.speedKmh) : undefined;
-  const arrowPoint = hasUser ? midpoint(coords!, vehicleCoords) : null;
-  const arrowBearing = hasUser ? bearingDeg(coords!, vehicleCoords) : 0;
+  const markers: LiveMapMarker[] = [
+    {
+      id: vehicle._id,
+      ...vp,
+      title: `${line.number} · ${vehicle.code}`,
+      color: c.base,
+      labelColor: c.on,
+      label: line.number,
+      icon: line.type,
+    },
+  ];
+  if (hasUser) markers.push({ id: "me", ...coords!, title: t("vehicle.you"), icon: "user" });
 
+  const mapH = Math.round(Math.min(height * 0.42, 380));
   const region = hasUser
     ? {
-        latitude: (coords!.latitude + vehicleCoords.latitude) / 2,
-        longitude: (coords!.longitude + vehicleCoords.longitude) / 2,
-        latitudeDelta: Math.max(0.02, Math.abs(coords!.latitude - vehicleCoords.latitude) * 2.2),
-        longitudeDelta: Math.max(0.02, Math.abs(coords!.longitude - vehicleCoords.longitude) * 2.2),
+        ...midpoint(coords!, vp),
+        latitudeDelta: Math.max(0.01, Math.abs(coords!.latitude - vp.latitude) * 2),
+        longitudeDelta: Math.max(0.01, Math.abs(coords!.longitude - vp.longitude) * 2),
       }
-    : { ...vehicleCoords, latitudeDelta: 0.03, longitudeDelta: 0.03 };
+    : { ...vp, latitudeDelta: 0.015, longitudeDelta: 0.015 };
 
   return (
-    <View className="flex-1 bg-paper dark:bg-night">
-      <Stack.Screen options={{ title: `${vehicle.line.number} · ${vehicle.code}` }} />
-
-      <View className="flex-1">
-        <LiveMap
-          showsUserLocation={hasUser}
-          region={region}
-          markers={[
-            {
-              id: vehicle._id,
-              latitude: vehicleCoords.latitude,
-              longitude: vehicleCoords.longitude,
-              title: vehicle.code,
-              color: accent,
-              icon: vehicle.line.type,
-            },
-            ...(hasUser
-              ? [
-                  {
-                    id: "me",
-                    latitude: coords!.latitude,
-                    longitude: coords!.longitude,
-                    title: t("vehicle.you"),
-                    color: "#101010",
-                    icon: "user" as const,
-                  },
-                ]
-              : []),
-          ]}
-          polyline={
-            hasUser
-              ? { coordinates: [coords!, vehicleCoords], color: "#2D6BFF", dashed: true }
-              : undefined
-          }
-          arrow={
-            arrowPoint
-              ? { latitude: arrowPoint.latitude, longitude: arrowPoint.longitude, bearingDeg: arrowBearing, color: "#2D6BFF" }
-              : undefined
-          }
-        />
-
-        {!hasUser && (
-          <View className="absolute left-3 right-3 top-3 bg-ink rounded-2xl px-4 py-3.5 flex-row items-center gap-3">
-            <MaterialCommunityIcons name="crosshairs-gps" size={18} color="#D7F25B" />
-            <Text className="flex-1 text-paper text-xs font-sans">{t("vehicle.enableLocationHint")}</Text>
-            <Pressable onPress={requestLocation} className="bg-lime rounded-full px-3 py-1.5">
-              <Text className="text-ink text-xs font-sans-bold">{t("home.enableCta")}</Text>
-            </Pressable>
+    <View className={`flex-1 ${cls.ground}`}>
+      <ScrollView contentContainerClassName="pb-12">
+        <View style={{ height: mapH }}>
+          <LiveMap
+            region={region}
+            markers={markers}
+            height={mapH}
+            arrow={hasUser ? { ...midpoint(coords!, vp), bearingDeg: bearingDeg(vp, coords!), color: c.base === "#F5B800" ? "#15171C" : c.base } : undefined}
+            polyline={hasUser ? { coordinates: [vp, coords!], color: p.ink2, dashed: true } : undefined}
+          />
+          <View className="absolute start-4" style={{ top: insets.top + 8 }}>
+            <IconButton icon={fwd("chevron-left")} label={t("common.back")} variant="raised" onPress={() => goBack("/")} />
           </View>
-        )}
-
-        <View className="absolute left-0 right-0 bottom-0 bg-paper dark:bg-night-surface rounded-t-[28px] border-t-2 border-ink dark:border-night-line px-4 pt-4 pb-6 gap-4">
-          <View className="flex-row items-center gap-3.5">
-            <View
-              className="w-[60px] h-12 rounded-2xl items-center justify-center border-b-[3px]"
-              style={{ backgroundColor: "#101010", borderBottomColor: accent }}
-            >
-              <MaterialCommunityIcons
-                name={iconForLineType(vehicle.line.type) as keyof typeof MaterialCommunityIcons.glyphMap}
-                size={22}
-                color="#FBFAF7"
-              />
-            </View>
-            <View className="flex-1 gap-0.5">
-              <Text className="text-lg font-sans-bold text-ink dark:text-paper" numberOfLines={1}>
-                {vehicle.line.number} · {vehicle.line.name.fr}
-              </Text>
-              <Text className="text-[0.6875rem] font-mono text-muted">{vehicle.code}</Text>
-            </View>
-          </View>
-
-          <View className="flex-row gap-2.5">
-            <View className="flex-1 bg-canvas dark:bg-night-line rounded-2xl p-3.5 gap-0.5">
-              <Text className="text-[1.625rem] font-mono-bold text-ink dark:text-paper leading-7">
-                {etaMinutes !== undefined ? etaMinutes : "–"}
-              </Text>
-              <Text className="text-[0.6875rem] text-muted font-sans">{t("vehicle.etaLabel")}</Text>
-            </View>
-            <View className="flex-1 bg-canvas dark:bg-night-line rounded-2xl p-3.5 gap-0.5">
-              <Text className="text-[1.625rem] font-mono-bold text-ink dark:text-paper leading-7">
-                {distanceKm !== undefined ? distanceKm.toFixed(1) : "–"}
-              </Text>
-              <Text className="text-[0.6875rem] text-muted font-sans">{t("vehicle.distanceLabel")}</Text>
-            </View>
-          </View>
-
-          <Pressable
-            onPress={() => router.push({ pathname: "/report", params: { lineId: vehicle.line._id } })}
-            className="bg-orange rounded-[18px] py-4 items-center min-h-[52px] justify-center"
-          >
-            <Text className="text-paper font-sans-bold text-[0.9375rem]">{t("lineDetail.reportIssue")}</Text>
-          </Pressable>
         </View>
-      </View>
+
+        <View className="px-4 -mt-6 gap-4 w-full max-w-[640px] self-center">
+          {/* Ticket: line end · perforation · the vehicle */}
+          <Panel className="overflow-hidden">
+            <View className="flex-row items-center gap-3 px-4 py-4">
+              <LineBadge number={line.number} type={line.type} size="lg" />
+              <View className="flex-1 gap-0.5">
+                <T variant="title" numberOfLines={2} accessibilityRole="header">
+                  {name(line.name)}
+                </T>
+                <T variant="caption" tone="ink3" className="font-mono">
+                  {t("departures.vehicle", { code: vehicle.code })}
+                </T>
+              </View>
+            </View>
+            <View className={`border-t border-dashed ${cls.rule} mx-4`} />
+            {hasUser ? (
+              <View className="flex-row items-center px-4 py-4 gap-4">
+                <View className="flex-1 gap-1">
+                  <T variant="label" tone="ink2">
+                    {t("vehicle.etaLabel")}
+                  </T>
+                  <T variant="caption" tone="ink3">
+                    {t("map.vehicleAway", { distance: distanceKm!.toFixed(1) })}
+                  </T>
+                </View>
+                <Eta minutes={eta} size="lg" />
+              </View>
+            ) : (
+              <View className="px-4 py-4 gap-3">
+                <T variant="label" tone="ink2">
+                  {t("vehicle.enableLocationHint")}
+                </T>
+                <Button label={t("home.enableCta")} icon="crosshairs-gps" variant="secondary" onPress={requestLocation} />
+              </View>
+            )}
+          </Panel>
+
+          <View className="flex-row flex-wrap gap-2.5">
+            <Fact label={t("vehicleDetail.status")}>
+              <View className={`self-start flex-row items-center gap-1.5 h-7 px-2.5 rounded-full ${st.box}`}>
+                <View className="w-2 h-2 rounded-full" style={{ backgroundColor: st.dot }} />
+                <T variant="label">{t(`vehicleStatus.${vehicle.status}`)}</T>
+              </View>
+            </Fact>
+            <Fact label={t("vehicleDetail.speed")}>
+              <T variant="title" className="font-mono-bold" style={{ fontVariant: ["tabular-nums"] }}>
+                {Math.round(vehicle.speedKmh ?? 0)}
+                <T variant="caption" tone="ink3" className="font-mono">
+                  {" "}km/h
+                </T>
+              </T>
+            </Fact>
+            <Fact label={t("vehicleDetail.occupancy")} wide>
+              {vehicle.occupancy ? <OccupancyMeter level={vehicle.occupancy} /> : <T tone="ink3">—</T>}
+              <T variant="caption" tone="ink3" className="mt-1.5">
+                {t("vehicleDetail.occupancyDemo")}
+              </T>
+            </Fact>
+          </View>
+
+          {updated ? (
+            <View className="flex-row items-center gap-2">
+              <MaterialCommunityIcons name="access-point" size={16} color={p.ink3} />
+              <T variant="caption" tone="ink3">
+                {t("vehicleDetail.updated", {
+                  time: updated.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+                })}
+              </T>
+            </View>
+          ) : null}
+
+          <View className="gap-2.5">
+            <Button label={t("vehicleDetail.openLine")} icon="map-marker-path" block onPress={() => router.push(`/line/${line._id}`)} />
+            <Button
+              label={t("lineDetail.reportIssue")}
+              icon="alert-octagon-outline"
+              variant="secondary"
+              block
+              onPress={() => router.push({ pathname: "/report", params: { lineId: line._id } })}
+            />
+          </View>
+          <T variant="caption" tone="ink3">
+            {t("common.etaHint")}
+          </T>
+        </View>
+      </ScrollView>
     </View>
+  );
+}
+
+function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
+  return (
+    <Panel className={`px-4 py-3.5 gap-2 ${wide ? "basis-full" : "basis-[47%] grow"}`}>
+      <T variant="caption" tone="ink3">
+        {label}
+      </T>
+      {children}
+    </Panel>
   );
 }

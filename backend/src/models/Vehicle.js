@@ -11,6 +11,11 @@ const vehicleSchema = new mongoose.Schema(
     heading: { type: Number, default: 0 }, // degrees
     speedKmh: { type: Number, default: 0 },
     status: { type: String, enum: ["in_service", "delayed", "out_of_service"], default: "in_service" },
+    occupancy: {
+      type: String,
+      enum: ["empty", "low", "medium", "high", "full"],
+      default: "low",
+    },
     lastUpdated: { type: Date, default: Date.now },
   },
   { timestamps: true }

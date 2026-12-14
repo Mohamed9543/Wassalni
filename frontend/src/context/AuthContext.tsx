@@ -1,15 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { getToken, setToken as persistToken, clearToken } from "@/services/authStorage";
-import { fetchMe, loginAccount, registerAccount, googleAuth, AuthUser } from "@/services/api";
+import { fetchMe, loginAccount, registerAccount, googleAuth, AuthUser, setUnauthorizedHandler } from "@/services/api";
 
 type AuthStatus = "loading" | "signedOut" | "signedIn";
 
 type AuthContextValue = {
   status: AuthStatus;
   user: AuthUser | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
-  loginWithGoogle: (idToken: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<AuthUser>;
+  register: (name: string, email: string, password: string) => Promise<AuthUser>;
+  loginWithGoogle: (idToken: string) => Promise<AuthUser>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -37,11 +37,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setStatus("signedOut");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
   async function login(email: string, password: string) {
     const { token, user: loggedInUser } = await loginAccount({ email, password });
     await persistToken(token);
     setUser(loggedInUser);
     setStatus("signedIn");
+    return loggedInUser;
   }
 
   async function register(name: string, email: string, password: string) {
@@ -49,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await persistToken(token);
     setUser(newUser);
     setStatus("signedIn");
+    return newUser;
   }
 
   async function loginWithGoogle(idToken: string) {
@@ -56,6 +66,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await persistToken(token);
     setUser(googleUser);
     setStatus("signedIn");
+    return googleUser;
   }
 
   async function logout() {

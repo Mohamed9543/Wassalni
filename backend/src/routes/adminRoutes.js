@@ -4,9 +4,11 @@ const {
   listUsers,
   updateUserRole,
   deleteUser,
+  listLinesAdmin,
   createLine,
   updateLine,
   deleteLine,
+  listStopsAdmin,
   createStop,
   updateStop,
   deleteStop,
@@ -15,6 +17,7 @@ const {
   updateVehicleAdmin,
   deleteVehicle,
   updateReportStatus,
+  listAuditLogs,
 } = require("../controllers/adminController");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
 const { validateBody } = require("../middleware/validate");
@@ -40,10 +43,12 @@ router.get("/users", listUsers);
 router.patch("/users/:id/role", validateBody(updateUserRoleSchema), updateUserRole);
 router.delete("/users/:id", deleteUser);
 
+router.get("/lines", listLinesAdmin);
 router.post("/lines", validateBody(createLineSchema), createLine);
 router.put("/lines/:id", validateBody(updateLineSchema), updateLine);
 router.delete("/lines/:id", deleteLine);
 
+router.get("/stops", listStopsAdmin);
 router.post("/stops", validateBody(createStopSchema), createStop);
 router.put("/stops/:id", validateBody(updateStopSchema), updateStop);
 router.delete("/stops/:id", deleteStop);
@@ -54,5 +59,7 @@ router.put("/vehicles/:id", validateBody(updateVehicleSchema), updateVehicleAdmi
 router.delete("/vehicles/:id", deleteVehicle);
 
 router.patch("/reports/:id/status", validateBody(updateReportStatusSchema), updateReportStatus);
+
+router.get("/audit-logs", listAuditLogs);
 
 module.exports = router;

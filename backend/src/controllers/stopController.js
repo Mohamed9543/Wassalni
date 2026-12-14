@@ -74,4 +74,38 @@ async function listNearbyStops(req, res, next) {
   }
 }
 
-module.exports = { listNearbyStops };
+function escapeRegex(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Text search over stop names in every language, used by the Explore,
+// Departures and journey-planner screens. Each result lists the active lines
+// serving the stop so the UI can show line identity without extra requests.
+async function searchStops(req, res, next) {
+  try {
+    const q = String(req.query.q || "").trim();
+    if (q.length < 2) return res.json([]);
+    const rx = new RegExp(escapeRegex(q), "i");
+    const stops = await Stop.find({
+      $or: [{ "name.fr": rx }, { "name.ar": rx }, { "name.en": rx }, { "name.tn": rx }],
+    }).limit(20);
+    const lines = await Line.find({ active: true, stops: { $in: stops.map((s) => s._id) } }).select(
+      "number type name color stops"
+    );
+    res.json(
+      stops.map((stop) => ({
+        _id: stop._id,
+        name: stop.name,
+        location: stop.location,
+        city: stop.city,
+        lines: lines
+          .filter((l) => l.stops.some((id) => String(id) === String(stop._id)))
+          .map((l) => ({ _id: l._id, number: l.number, type: l.type, name: l.name, color: l.color })),
+      }))
+    );
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listNearbyStops, searchStops };

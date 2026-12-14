@@ -5,19 +5,15 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import * as SplashScreen from "expo-splash-screen";
+import { useReducedMotion } from "react-native-reanimated";
 import {
-  useFonts as useSpaceGrotesk,
-  SpaceGrotesk_400Regular,
-  SpaceGrotesk_500Medium,
-  SpaceGrotesk_600SemiBold,
-  SpaceGrotesk_700Bold,
-} from "@expo-google-fonts/space-grotesk";
-import {
-  useFonts as useJetBrainsMono,
-  JetBrainsMono_400Regular,
-  JetBrainsMono_500Medium,
-  JetBrainsMono_700Bold,
-} from "@expo-google-fonts/jetbrains-mono";
+  useFonts,
+  ReadexPro_400Regular,
+  ReadexPro_500Medium,
+  ReadexPro_600SemiBold,
+  ReadexPro_700Bold,
+} from "@expo-google-fonts/readex-pro";
+import { JetBrainsMono_500Medium, JetBrainsMono_700Bold } from "@expo-google-fonts/jetbrains-mono";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { LocationProvider } from "@/context/LocationContext";
 import { FavoritesProvider } from "@/context/FavoritesContext";
@@ -25,7 +21,8 @@ import { FavoritesSync } from "@/context/FavoritesSync";
 import { NotificationProvider } from "@/context/NotificationContext";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { FontScaleProvider } from "@/context/FontScaleContext";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { ToastProvider } from "@/context/ToastContext";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -34,33 +31,64 @@ function ThemedStatusBar() {
   return (
     <StatusBar
       style={activeScheme === "dark" ? "light" : "dark"}
-      backgroundColor={activeScheme === "dark" ? "#0E0E0E" : "#FBFAF7"}
+      backgroundColor={activeScheme === "dark" ? "#0C0E11" : "#F1F2EE"}
     />
   );
 }
 
+// Waits for the auth check (stored token -> /auth/me) to resolve before
+// mounting the Stack, so its initialRouteName can be picked correctly:
+// signed-out opens straight on the login screen, signed-in opens on the map.
+// Mounting the Stack earlier would lock in the wrong initial route, since
+// React Navigation only reads initialRouteName once at mount time.
+function AppNavigator({ onReady }: { onReady: () => void }) {
+  const { status } = useAuth();
+  const { activeScheme } = useTheme();
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (status !== "loading") onReady();
+  }, [status, onReady]);
+
+  if (status === "loading") return null;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: reduceMotion ? "fade" : "default",
+        contentStyle: { backgroundColor: activeScheme === "dark" ? "#0C0E11" : "#F1F2EE" },
+      }}
+      initialRouteName={status === "signedOut" ? "auth/index" : "(tabs)"}
+    >
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="line/[id]" />
+      <Stack.Screen name="vehicle/[id]" />
+      <Stack.Screen name="directions" />
+      <Stack.Screen name="report" />
+      <Stack.Screen name="auth/index" />
+      <Stack.Screen name="assistant" options={{ presentation: "modal" }} />
+      <Stack.Screen name="admin" />
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
-  const [spaceGroteskLoaded] = useSpaceGrotesk({
-    SpaceGrotesk_400Regular,
-    SpaceGrotesk_500Medium,
-    SpaceGrotesk_600SemiBold,
-    SpaceGrotesk_700Bold,
-  });
-  const [jetBrainsMonoLoaded] = useJetBrainsMono({
-    JetBrainsMono_400Regular,
+  const [fontsLoaded, fontError] = useFonts({
+    ReadexPro_400Regular,
+    ReadexPro_500Medium,
+    ReadexPro_600SemiBold,
+    ReadexPro_700Bold,
     JetBrainsMono_500Medium,
     JetBrainsMono_700Bold,
   });
 
-  const fontsReady = spaceGroteskLoaded && jetBrainsMonoLoaded;
+  // A font that fails to load must not block the app: fall back to system faces.
+  const fontsReady = fontsLoaded || !!fontError;
 
-  const onLayoutRootView = useCallback(async () => {
-    if (fontsReady) await SplashScreen.hideAsync();
-  }, [fontsReady]);
-
-  useEffect(() => {
-    onLayoutRootView();
-  }, [onLayoutRootView]);
+  const hideSplash = useCallback(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
   if (!fontsReady) return null;
 
@@ -71,37 +99,15 @@ export default function RootLayout() {
           <LanguageProvider>
             <LocationProvider>
               <AuthProvider>
+                <ToastProvider>
                 <FavoritesProvider>
                   <NotificationProvider>
                     <FavoritesSync />
                     <ThemedStatusBar />
-                    <Stack screenOptions={{ headerShown: false }}>
-                      <Stack.Screen name="(tabs)" />
-                      <Stack.Screen name="line/[id]" options={{ headerShown: true, headerTintColor: "#101010" }} />
-                      <Stack.Screen
-                        name="vehicle/[id]"
-                        options={{ headerShown: true, headerTintColor: "#101010" }}
-                      />
-                      <Stack.Screen name="directions" options={{ headerShown: true, headerTintColor: "#101010" }} />
-                      <Stack.Screen name="auth/index" options={{ presentation: "modal" }} />
-                      <Stack.Screen
-                        name="assistant"
-                        options={{ headerShown: true, headerTintColor: "#101010", presentation: "modal" }}
-                      />
-                      <Stack.Screen name="admin/index" options={{ headerShown: true, headerTintColor: "#101010" }} />
-                      <Stack.Screen
-                        name="admin/reports"
-                        options={{ headerShown: true, headerTintColor: "#101010" }}
-                      />
-                      <Stack.Screen name="admin/lines" options={{ headerShown: true, headerTintColor: "#101010" }} />
-                      <Stack.Screen
-                        name="admin/vehicles"
-                        options={{ headerShown: true, headerTintColor: "#101010" }}
-                      />
-                      <Stack.Screen name="admin/users" options={{ headerShown: true, headerTintColor: "#101010" }} />
-                    </Stack>
+                    <AppNavigator onReady={hideSplash} />
                   </NotificationProvider>
                 </FavoritesProvider>
+                </ToastProvider>
               </AuthProvider>
             </LocationProvider>
           </LanguageProvider>

@@ -35,7 +35,11 @@ async function listReports(req, res, next) {
         .filter((id) => /^[0-9a-fA-F]{24}$/.test(id));
       filter._id = { $in: idList };
     }
-    const reports = await Report.find(filter).sort({ createdAt: -1 }).limit(200);
+    // Populate the line (public fields only) so clients can name and colour it.
+    const reports = await Report.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .populate("line", "number type name");
     res.json(reports);
   } catch (err) {
     next(err);

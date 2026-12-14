@@ -278,7 +278,11 @@ async function seed() {
   });
 
   // Two demo vehicles per metro line, positioned at real stations along
-  // their route, plus one on the TGM.
+  // their route, plus one on the TGM. Occupancy is randomized for the demo
+  // since there's no real passenger-counting hardware to source it from.
+  const OCCUPANCY_LEVELS = ["empty", "low", "medium", "high", "full"];
+  const randomOccupancy = () => OCCUPANCY_LEVELS[Math.floor(Math.random() * OCCUPANCY_LEVELS.length)];
+
   const vehicles = [];
   for (const { line, stopDocs } of createdLines) {
     const midA = stopDocs[Math.floor(stopDocs.length / 3)];
@@ -291,6 +295,7 @@ async function seed() {
         heading: 0,
         speedKmh: 28,
         status: "in_service",
+        occupancy: randomOccupancy(),
       },
       {
         code: `${line.number}-02`,
@@ -299,6 +304,7 @@ async function seed() {
         heading: 180,
         speedKmh: 22,
         status: "in_service",
+        occupancy: randomOccupancy(),
       }
     );
   }
@@ -309,7 +315,65 @@ async function seed() {
     heading: 45,
     speedKmh: 35,
     status: "in_service",
+    occupancy: randomOccupancy(),
   });
+
+  // Demo bus lines. These are NOT real TRANSTU routes (see note at top of
+  // file) - they connect real, existing stations so the bus UI, map markers
+  // and occupancy badges have data to show in development.
+  const DEMO_BUS_LINES = [
+    {
+      number: "B101",
+      color: "#FFD400",
+      name: { fr: "Barcelone - Ariana (demo)", ar: "برشلونة - أريانة (تجريبي)" },
+      stations: ["place_barcelone", "place_republique", "nelson_mandela", "mohammed_v", "les_jardins", "dix_decembre", "ariana"],
+    },
+    {
+      number: "B102",
+      color: "#F59E0B",
+      name: { fr: "Barcelone - Ben Arous (demo)", ar: "برشلونة - بن عروس (تجريبي)" },
+      stations: ["place_barcelone", "bab_alioua", "treize_aout", "mohamed_ali", "el_kabaria", "ibn_sina", "ben_arous"],
+    },
+    {
+      number: "B103",
+      color: "#EAB308",
+      name: { fr: "Republique - Manouba (demo)", ar: "الجمهورية - منوبة (تجريبي)" },
+      stations: ["place_republique", "bab_el_khadra", "bab_saadoun", "bardo", "den_den", "manouba", "campus_manouba"],
+    },
+    {
+      number: "B104",
+      color: "#FACC15",
+      name: { fr: "Tunis Marine - El Manar (demo)", ar: "تونس البحرية - المنار (تجريبي)" },
+      stations: ["tunis_marine", "farhat_hached", "bab_laassal", "meftah_saadallah", "rommana", "universite_el_manar"],
+    },
+  ];
+  const BUS_STATUSES = ["in_service", "in_service", "delayed"];
+
+  for (const def of DEMO_BUS_LINES) {
+    const stopDocs = def.stations.map((slug) => stopBySlug[slug]);
+    const busLine = await Line.create({
+      number: def.number,
+      type: "bus",
+      name: { fr: def.name.fr, ar: def.name.ar, tn: def.name.ar, en: def.name.fr },
+      color: def.color,
+      stops: stopDocs.map((s) => s._id),
+      path: { type: "LineString", coordinates: stopDocs.map((s) => s.location.coordinates) },
+    });
+    // 3 buses spread evenly along the route.
+    BUS_STATUSES.forEach((status, i) => {
+      const stop = stopDocs[Math.floor(((i + 0.5) * stopDocs.length) / BUS_STATUSES.length)];
+      vehicles.push({
+        code: `${def.number}-0${i + 1}`,
+        line: busLine._id,
+        location: { type: "Point", coordinates: stop.location.coordinates },
+        heading: i % 2 ? 180 : 0,
+        speedKmh: status === "delayed" ? 9 : 24 + i * 4,
+        status,
+        occupancy: randomOccupancy(),
+      });
+    });
+  }
+
   await Vehicle.create(vehicles);
 
   // Placeholder pricing - not confirmed by any operator. `verified: false` so

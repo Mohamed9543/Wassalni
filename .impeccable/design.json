@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T00:00:00Z",
+  "title": "Design System: Wassalni",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Carbon Ink", "canonical": "#15171C", "tonalRamp": ["#15171C", "#2A2D33", "#4B5059", "#666B74", "#8A919B", "#AEB4BD", "#DFE1DB", "#F1F2EE"] },
+      "ground": { "role": "neutral", "displayName": "Ticket Stock", "canonical": "#F1F2EE", "tonalRamp": ["#0C0E11", "#16191E", "#1F232A", "#3A4049", "#C5C9C0", "#DFE1DB", "#E7E9E3", "#F1F2EE"] },
+      "stub": { "role": "neutral", "displayName": "Stub White", "canonical": "#FFFFFF" },
+      "sunk": { "role": "neutral", "displayName": "Sunk", "canonical": "#E7E9E3" },
+      "rule": { "role": "neutral", "displayName": "Rule", "canonical": "#DFE1DB" },
+      "perf": { "role": "neutral", "displayName": "Perf", "canonical": "#C5C9C0" },
+      "night": { "role": "neutral", "displayName": "Carbon Stock", "canonical": "#0C0E11" },
+      "bus": { "role": "secondary", "displayName": "TRANSTU Yellow", "canonical": "#F5B800", "tonalRamp": ["#3A2F0A", "#5E4A06", "#8A6B00", "#B88E00", "#F5B800", "#F9CF4D", "#FBE199", "#FDF1CC"] },
+      "metro": { "role": "secondary", "displayName": "Metro Green", "canonical": "#12804A", "tonalRamp": ["#0F2C1D", "#0E4229", "#0F5C36", "#12804A", "#3E9F6D", "#7CC29C", "#B6DEC7", "#DCF0E4"] },
+      "train": { "role": "secondary", "displayName": "SNCFT Blue", "canonical": "#1F6CD6", "tonalRamp": ["#10223F", "#14366B", "#18509E", "#1F6CD6", "#4F8DE2", "#86B0EC", "#B8D0F4", "#DCE8FA"] },
+      "alert": { "role": "tertiary", "displayName": "Disruption Vermilion", "canonical": "#D23A1E", "tonalRamp": ["#3A160F", "#5E1F13", "#962D17", "#D23A1E", "#E8634A", "#FF8A73", "#F6BFB2", "#FBE2DC"] },
+      "warn": { "role": "tertiary", "displayName": "Caution Amber", "canonical": "#A86400", "tonalRamp": ["#3A2A0C", "#5A3C05", "#7E5200", "#A86400", "#C77A00", "#F2B45A", "#F7D39C", "#FBEBCF"] },
+      "ok": { "role": "tertiary", "displayName": "Running Green", "canonical": "#12804A", "tonalRamp": ["#0F2C1D", "#0E4229", "#0F5C36", "#12804A", "#3E9F6D", "#5FD497", "#B6DEC7", "#DCF0E4"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Rare screen-level hero text." },
+      "headline": { "displayName": "Headline", "purpose": "Screen titles in ScreenHeader and AdminHeader." },
+      "title": { "displayName": "Title", "purpose": "Section titles, stub line numbers, plate line name, dialog titles." },
+      "body": { "displayName": "Body", "purpose": "Field text, stop and direction names." },
+      "body-strong": { "displayName": "Body Strong", "purpose": "List row titles." },
+      "label": { "displayName": "Label", "purpose": "Buttons, chips, subtitles, field labels." },
+      "caption": { "displayName": "Caption", "purpose": "Pills, units, timestamps, nav labels, honesty notes." },
+      "eta": { "displayName": "ETA", "purpose": "Countdown minutes on stubs; mono, tabular, right-aligned." },
+      "eta-plate": { "displayName": "ETA Plate", "purpose": "Countdown inside the Departure Plate only." },
+      "serial": { "displayName": "Serial", "purpose": "Report references on receipts." }
+    },
+    "shadows": [
+      { "name": "stub", "value": "0 1px 3px rgba(21,23,28,0.06)", "purpose": "Stubs, panels, search field, raised icon buttons, active segment. Android elevation 1." },
+      { "name": "float", "value": "0 6px 16px rgba(21,23,28,0.12)", "purpose": "Bottom sheet, Departure Plate, Confirm dialog. Android elevation 6." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Default exit/enter curve (EASE_OUT)." },
+      { "name": "ease-in-out", "value": "cubic-bezier(0.77, 0, 0.175, 1)", "purpose": "Skeleton breathing (EASE_IN_OUT)." },
+      { "name": "press", "value": "opacity 0.8, scale 0.98 on press-in (stubs 0.85 / 0.99)", "purpose": "Immediate press feedback on every pressable." },
+      { "name": "sheet-spring", "value": "spring damping 26, stiffness 300, mass 0.9, overshootClamping", "purpose": "Bottom sheet detent travel (translateY only); first placement instant." },
+      { "name": "stack", "value": "platform default push; fade under reduce motion", "purpose": "Stack screen transitions." },
+      { "name": "tab-switch", "value": "none", "purpose": "Tabs are peers and switch instantly." },
+      { "name": "skeleton", "value": "opacity 1 to 0.55, 900ms, repeat reverse", "purpose": "Loading placeholders; static under reduce motion." },
+      { "name": "message-in", "value": "FadeIn 180ms", "purpose": "Assistant chat bubbles; none under reduce motion." },
+      { "name": "dialog", "value": "Modal fade", "purpose": "Confirm dialog and admin drawer scrim." },
+      { "name": "reduce-motion", "value": "useReducedMotion / useMotionOK", "purpose": "All motion collapses to instant when the OS setting is on." },
+      { "name": "haptics", "value": "tap = selection; commit = light impact; success/error = notification; native only", "purpose": "One haptic per committed action." }
+    ],
+    "breakpoints": [
+      { "name": "admin-sidebar", "value": "860px" },
+      { "name": "nav-rail", "value": "900px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Carbon button for the main action on a screen.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Send report</button>",
+      "css": ".ds-btn { height: 48px; padding: 0 20px; border-radius: 16px; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 600; font-size: 13px; line-height: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; cursor: pointer; transition: opacity 140ms cubic-bezier(0.23,1,0.32,1), transform 140ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-primary { background: #15171C; color: #FFFFFF; } .ds-btn-primary:hover { background: #2A2D33; } .ds-btn-primary:focus-visible { outline: 2px solid #15171C; outline-offset: 2px; } .ds-btn-primary:active { opacity: 0.8; transform: scale(0.98); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White button with a rule border for alternative actions.",
+      "html": "<button class=\"ds-btn2\">Cancel</button>",
+      "css": ".ds-btn2 { height: 48px; padding: 0 20px; border-radius: 16px; background: #FFFFFF; color: #15171C; border: 1px solid #DFE1DB; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 600; font-size: 13px; cursor: pointer; } .ds-btn2:hover { background: #E7E9E3; } .ds-btn2:focus-visible { outline: 2px solid #15171C; outline-offset: 2px; } .ds-btn2:active { opacity: 0.8; transform: scale(0.98); }"
+    },
+    {
+      "name": "Network Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filter chip with a network-colour dot; selected chips go carbon.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip ds-chip-on\">All</button><button class=\"ds-chip\"><span class=\"ds-dot\" style=\"background:#12804A\"></span>Metro</button><button class=\"ds-chip\"><span class=\"ds-dot\" style=\"background:#F5B800\"></span>Bus</button><button class=\"ds-chip\"><span class=\"ds-dot\" style=\"background:#1F6CD6\"></span>TGM</button></div>",
+      "css": ".ds-chips { display: flex; gap: 8px; } .ds-chip { height: 40px; padding: 0 16px; border-radius: 9999px; background: #FFFFFF; border: 1px solid #DFE1DB; color: #15171C; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; } .ds-chip:hover { background: #E7E9E3; } .ds-chip:focus-visible { outline: 2px solid #15171C; outline-offset: 2px; } .ds-chip:active { opacity: 0.8; transform: scale(0.98); } .ds-chip-on { background: #15171C; border-color: #15171C; color: #FFFFFF; } .ds-chip-on:hover { background: #15171C; } .ds-dot { width: 10px; height: 10px; border-radius: 9999px; display: inline-block; }"
+    },
+    {
+      "name": "Stub",
+      "kind": "custom",
+      "refersTo": "stub",
+      "description": "A live departure printed as a ticket stub: network end, perforation, body, mono ETA. Punch hole marks a followed line.",
+      "html": "<button class=\"ds-stub\"><span class=\"ds-stub-end\" style=\"background:#12804A;color:#FFFFFF\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" opacity=\"0.85\"><path d=\"M19 16.94V8.5C19 5.71 16.39 5.11 13 5L13.76 3.5H17V2H7V3.5H11.75L11 5C7.86 5.11 5 5.73 5 8.5V16.94C5 18.39 6.19 19.6 7.59 19.91L6 21.5V22H8.23L10.23 20H14L16 22H18V21.5L16.5 20H16.42C18.11 20 19 18.63 19 16.94M12 18.5A1.5 1.5 0 0 1 10.5 17A1.5 1.5 0 0 1 12 15.5A1.5 1.5 0 0 1 13.5 17A1.5 1.5 0 0 1 12 18.5M17 14H7V9H17V14Z\"/></svg><b>M4</b><i class=\"ds-punch\"></i></span><span class=\"ds-perf\"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class=\"ds-stub-body\"><span class=\"ds-stub-text\"><strong>Place de Barcelone</strong><small>to Kheireddine</small></span><span class=\"ds-eta\"><b>4</b><small>min</small></span></span></button>",
+      "css": ".ds-stub { display: flex; width: 100%; max-width: 380px; min-height: 76px; padding: 0; border-radius: 14px; overflow: hidden; background: #FFFFFF; border: 1px solid #DFE1DB; box-shadow: 0 1px 3px rgba(21,23,28,0.06); cursor: pointer; text-align: start; font-family: 'Readex Pro', system-ui, sans-serif; transition: opacity 140ms, transform 140ms; } .ds-stub:focus-visible { outline: 2px solid #15171C; outline-offset: 2px; } .ds-stub:active { opacity: 0.85; transform: scale(0.99); } .ds-stub-end { position: relative; width: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 0; } .ds-stub-end b { font-weight: 700; font-size: 18px; line-height: 24px; } .ds-punch { position: absolute; top: 8px; inset-inline-end: 8px; width: 10px; height: 10px; border-radius: 9999px; background: #F1F2EE; } .ds-perf { position: relative; width: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 12px 0; } .ds-perf::before, .ds-perf::after { content: ''; position: absolute; width: 14px; height: 14px; border-radius: 9999px; background: #F1F2EE; } .ds-perf::before { top: -7px; } .ds-perf::after { bottom: -7px; } .ds-perf i { width: 1.5px; height: 5px; border-radius: 1px; background: #C5C9C0; } .ds-stub-body { flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 0; } .ds-stub-text { flex: 1; display: flex; flex-direction: column; gap: 4px; } .ds-stub-text strong { font-weight: 500; font-size: 15px; color: #15171C; } .ds-stub-text small { font-weight: 500; font-size: 11.4px; color: #4B5059; } .ds-eta { display: flex; flex-direction: column; align-items: flex-end; font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; } .ds-eta b { font-weight: 700; font-size: 28px; line-height: 29px; color: #15171C; } .ds-eta small { font-weight: 500; font-size: 11.4px; color: #666B74; }"
+    },
+    {
+      "name": "Departure Plate",
+      "kind": "card",
+      "refersTo": "departure-plate",
+      "description": "The one reversed carbon plate per screen, for the next departure.",
+      "html": "<button class=\"ds-plate\"><span class=\"ds-plate-strip\" style=\"background:#12804A\"></span><span class=\"ds-plate-body\"><span class=\"ds-plate-info\"><span class=\"ds-plate-head\"><i></i>Next departure</span><span class=\"ds-plate-line\"><span class=\"ds-badge\" style=\"background:#12804A;color:#FFFFFF\">M4</span><strong>Barcelone - Kheireddine</strong></span><span class=\"ds-plate-place\">at Place de Barcelone</span></span><span class=\"ds-plate-eta\"><b>3</b><small>min</small></span></span></button>",
+      "css": ".ds-plate { display: flex; width: 100%; max-width: 380px; padding: 0; border: none; border-radius: 18px; overflow: hidden; background: #15171C; box-shadow: 0 6px 16px rgba(21,23,28,0.12); cursor: pointer; text-align: start; font-family: 'Readex Pro', system-ui, sans-serif; } .ds-plate:focus-visible { outline: 2px solid #15171C; outline-offset: 3px; } .ds-plate:active { opacity: 0.9; } .ds-plate-strip { width: 8px; } .ds-plate-body { flex: 1; display: flex; align-items: center; gap: 16px; padding: 16px; } .ds-plate-info { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ds-plate-head { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 11.4px; color: rgba(255,255,255,0.75); } .ds-plate-head i { width: 8px; height: 8px; border-radius: 9999px; background: #12804A; } .ds-plate-line { display: flex; align-items: center; gap: 10px; } .ds-plate-line strong { color: #FFFFFF; font-weight: 600; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-plate-place { font-size: 13px; color: rgba(255,255,255,0.75); } .ds-plate-eta { display: flex; flex-direction: column; align-items: flex-end; font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; color: #FFFFFF; } .ds-plate-eta b { font-size: 38.5px; line-height: 40.6px; font-weight: 700; } .ds-plate-eta small { font-size: 11.4px; color: rgba(255,255,255,0.7); } .ds-badge { height: 32px; min-width: 44px; padding: 0 8px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }"
+    },
+    {
+      "name": "Line Badge",
+      "kind": "chip",
+      "refersTo": "line-badge-md",
+      "description": "Line number on its network stock colour; same furniture everywhere.",
+      "html": "<div class=\"ds-badges\"><span class=\"ds-lb\" style=\"background:#12804A;color:#FFFFFF\">M1</span><span class=\"ds-lb\" style=\"background:#F5B800;color:#15171C\">B101</span><span class=\"ds-lb\" style=\"background:#1F6CD6;color:#FFFFFF\">TGM</span></div>",
+      "css": ".ds-badges { display: flex; gap: 8px; } .ds-lb { height: 32px; min-width: 44px; padding: 0 8px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 700; font-size: 13px; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill-alert",
+      "description": "Traffic status derived from rider reports: fluid, moderate, perturbed.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill\" style=\"background:#DCF0E4;color:#12804A\"><i style=\"background:#12804A\"></i>Fluid</span><span class=\"ds-pill\" style=\"background:#FBEBCF;color:#A86400\"><i style=\"background:#C77A00\"></i>Moderate</span><span class=\"ds-pill\" style=\"background:#FBE2DC;color:#D23A1E\"><i style=\"background:#D23A1E\"></i>Disrupted</span></div>",
+      "css": ".ds-pills { display: flex; gap: 8px; } .ds-pill { height: 24px; padding: 0 10px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 6px; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 500; font-size: 11.4px; } .ds-pill i { width: 6px; height: 6px; border-radius: 9999px; }"
+    },
+    {
+      "name": "Occupancy Meter",
+      "kind": "custom",
+      "description": "Five rising bars plus the level word; demo data until sensors exist.",
+      "html": "<span class=\"ds-occ\"><span class=\"ds-bars\"><i style=\"height:8px;background:#C77A00\"></i><i style=\"height:9.6px;background:#C77A00\"></i><i style=\"height:11.2px;background:#C77A00\"></i><i style=\"height:12.8px;background:#DFE1DB\"></i><i style=\"height:14.4px;background:#DFE1DB\"></i></span>Medium</span>",
+      "css": ".ds-occ { display: inline-flex; align-items: center; gap: 6px; font-family: 'Readex Pro', system-ui, sans-serif; font-weight: 500; font-size: 11.4px; color: #4B5059; } .ds-bars { display: inline-flex; align-items: flex-end; gap: 2px; } .ds-bars i { width: 4px; border-radius: 1.5px; display: block; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-indicator-active",
+      "description": "Five-destination Material 3 bar; carbon pill indicator on the active tab; no tab-switch animation.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-on\" href=\"#\"><span class=\"ds-nav-ind\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M15 19L9 16.89V5L15 7.11M20.5 3H20.34L15 5.1L9 3L3.36 4.9C3.15 4.97 3 5.15 3 5.38V20.5A0.5 0.5 0 0 0 3.5 21H3.66L9 18.9L15 21L20.64 19.1C20.85 19 21 18.85 21 18.62V3.5A0.5 0.5 0 0 0 20.5 3Z\"/></svg></span>Map</a><a class=\"ds-nav-item\" href=\"#\"><span class=\"ds-nav-ind\"><svg width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M9.5 3A6.5 6.5 0 0 1 16 9.5C16 11.11 15.41 12.59 14.44 13.73L14.71 14H15.5L20.5 19L19 20.5L14 15.5V14.71L13.73 14.44C12.59 15.41 11.11 16 9.5 16A6.5 6.5 0 0 1 3 9.5A6.5 6.5 0 0 1 9.5 3M9.5 5C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z\"/></svg></span>Explore</a></nav>",
+      "css": ".ds-nav { display: flex; background: #FFFFFF; border-top: 1px solid #DFE1DB; padding: 0 4px 8px; font-family: 'Readex Pro', system-ui, sans-serif; } .ds-nav-item { flex: 1; min-height: 56px; padding-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 500; font-size: 11.4px; color: #4B5059; text-decoration: none; } .ds-nav-item:hover .ds-nav-ind { background: #E7E9E3; } .ds-nav-item:focus-visible { outline: 2px solid #15171C; outline-offset: -2px; } .ds-nav-ind { width: 56px; height: 32px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; } .ds-nav-on { color: #15171C; font-weight: 600; } .ds-nav-on .ds-nav-ind, .ds-nav-on:hover .ds-nav-ind { background: #15171C; color: #FFFFFF; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ticket Stub",
+    "overview": "A departure is a ticket. Every live arrival is printed as a Tunis transit stub: the line on a coloured end, a perforated tear line, the countdown in big carbon digits. The ground is cool daylight ticket stock, the stubs are pure white, the ink is carbon, and the only saturated colours are the three real network stocks (TRANSTU yellow, light-metro green, SNCFT blue) doing wayfinding work. Night mode is the same ticket printed on carbon stock, not an inverted dashboard.\n\nThe system is built for Operate mode: a commuter at a stop in bright sun, one hand, a mid-range Android phone, wanting the next departure on their line in one glance. That is why the numerals are mono and tabular, why one reversed carbon plate per screen carries the next departure, why touch targets sit at 48px, and why motion is short and never decorative. The admin back-office is the same stock framed by an always-dark carbon console sidebar.\n\nHonesty is visual, not just copy. ETAs are live estimates and say so; demo bus lines and demo occupancy are labelled; admin figures come only from real endpoints. The system rejects the category default of floating glass cards over a map, cream \"warm\" grounds, and decorative gradient accents.",
+    "keyCharacteristics": [
+      "Cool ticket-stock ground, white stubs, carbon ink; night carbon stock in dark mode.",
+      "Network colour is identity furniture: the same hue marks a line on badges, stub ends, map markers, polylines and the line header.",
+      "Exactly one reversed carbon plate per screen, for the next departure.",
+      "Readex Pro for every word (Arabic and Latin); JetBrains Mono only for ETAs, times, counts and serials.",
+      "Perforation, punched hole and printed serial are the world's native devices.",
+      "Vermilion appears only when something is wrong."
+    ],
+    "rules": [
+      { "name": "The Vermilion Is a Problem Rule", "body": "#D23A1E appears only to signal something wrong or destructive. If the screen is calm, no vermilion is visible.", "section": "colors" },
+      { "name": "The Network Colour Is Wayfinding Rule", "body": "Yellow, green and blue mean bus, metro and TGM, everywhere and only that. They are never used for status, charts, decoration or brand accents.", "section": "colors" },
+      { "name": "The Pair Rule", "body": "Every neutral is written as a light/night pair (`bg-stub dark:bg-night-stub`) through the `cls` recipes in `src/ui/foundation.ts`; a lone light-only hex is a dark-mode bug.", "section": "colors" },
+      { "name": "The One Numeric Face Rule", "body": "Every live number (ETA, count, time, reference) is JetBrains Mono with tabular figures, right-aligned in its slot so columns line up digit for digit. Words are never set in mono.", "section": "typography" },
+      { "name": "The Two Shadows Rule", "body": "Only `SHADOW.stub` and `SHADOW.float` exist. No hard offset shadows, no glow, no blur-glass.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do print every live departure as a Stub: network end, Perforation, body, right-aligned mono ETA.",
+      "Do use exactly one Departure Plate per screen, for the next departure only.",
+      "Do set ETAs, times, counts and serials in JetBrains Mono with tabular figures, and everything else in Readex Pro.",
+      "Do pair every surface and text colour with its night value through the `cls` recipes.",
+      "Do label ETAs as live estimates (the `common.etaHint` note under every departure list), bus lines B101 to B104 as demo, and occupancy as demo data.",
+      "Do use logical edges (`start`, `end`, `ms`, `pe`, `border-e`) and pass directional icons through `fwd()` so chevrons and arrows flip in Arabic and Darija. On web the language switch sets `document.documentElement.dir`; on native it goes through `I18nManager.forceRTL`.",
+      "Do keep press feedback immediate (opacity 80% and scale 0.98 on press-in) and fire one haptic per commit: selection for picks, light impact for state changes (follow, sheet detent, confirmed destructive action), success or error for submit outcomes.",
+      "Do collapse motion under the OS reduce-motion setting: sheet moves instantly, skeletons and typing dots stop, stack transitions fade.",
+      "Do show only real figures in the admin, sourced from `/admin/stats` and `/admin/audit-logs`."
+    ],
+    "donts": [
+      "Don't use vermilion (#D23A1E) for anything that is not a problem or a destructive action.",
+      "Don't use network yellow, green or blue for status, charts, highlights or decoration.",
+      "Don't animate tab switches; peers switch instantly.",
+      "Don't present an ETA as a scheduled time or a demo figure as official.",
+      "Don't invent trends, percentages or placeholder stats in the admin.",
+      "Don't add shadows beyond `stub` and `float`, glass blur, or gradients.",
+      "Don't hard-code `left`/`right` margins or unmirrored arrow icons.",
+      "Don't set prose in JetBrains Mono or numerals in the proportional face."
+    ]
+  }
+}

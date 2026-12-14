@@ -22,12 +22,15 @@ const createReportSchema = z.object({
   lat: z.number().min(-90).max(90).optional(),
 });
 
+const occupancyEnum = z.enum(["empty", "low", "medium", "high", "full"]);
+
 const updateVehiclePositionSchema = z.object({
   lng: z.number().min(-180).max(180).optional(),
   lat: z.number().min(-90).max(90).optional(),
   heading: z.number().min(0).max(360).optional(),
   speedKmh: z.number().min(0).max(200).optional(),
   status: z.enum(["in_service", "delayed", "out_of_service"]).optional(),
+  occupancy: occupancyEnum.optional(),
 });
 
 const languageEnum = z.enum(["ar", "tn", "fr", "en"]);
@@ -110,12 +113,14 @@ const createVehicleSchema = z.object({
   lng: z.number().min(-180).max(180),
   lat: z.number().min(-90).max(90),
   status: z.enum(["in_service", "delayed", "out_of_service"]).optional(),
+  occupancy: occupancyEnum.optional(),
 });
 
 const updateVehicleSchema = z.object({
   code: z.string().min(1).max(50).optional(),
   line: objectId.optional(),
   status: z.enum(["in_service", "delayed", "out_of_service"]).optional(),
+  occupancy: occupancyEnum.optional(),
 });
 
 const updateReportStatusSchema = z.object({
@@ -129,6 +134,7 @@ const updateUserRoleSchema = z.object({
 module.exports = {
   objectId,
   reportTypeEnum,
+  occupancyEnum,
   createReportSchema,
   updateVehiclePositionSchema,
   registerSchema,
